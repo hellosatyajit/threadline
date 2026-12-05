@@ -7,7 +7,7 @@ Status on **6 December 2026**. This file distinguishes executed checks from plan
 | Install                      | `npm install` completed; lockfile committed                                    |
 | Production build             | `npm run build` passed on Node 26.7.0                                          |
 | TypeScript                   | `npm run typecheck` passed                                                     |
-| Unit/database tests          | `npm test` passed; see test output for current count                           |
+| Unit/database tests          | `npm test`: 26 tests passed                                                    |
 | Real local Supabase          | `npm run test:integration` passed against Auth + PostgREST + Postgres 17       |
 | Synthetic fixtures           | `npm run eval` validated 14 scenarios; this is not an accuracy score           |
 | Desktop/mobile browser suite | Written but not run: browser access to the local preview was denied            |
@@ -15,7 +15,9 @@ Status on **6 December 2026**. This file distinguishes executed checks from plan
 | Actual model + Exa           | Pending API credentials; mocked-provider tests are not a live integration test |
 | Paid model evaluation        | Not run; no measured quality, cost, or p50/p95 latency claimed                 |
 | Hosted Supabase              | Pending target project and configuration                                       |
-| Vercel deployment            | Pending authenticated deployment and live environment configuration            |
+| Vercel deployment            | CLI authenticated; awaiting Vercel workspace choice and live configuration     |
+
+The public source repository is [hellosatyajit/threadline](https://github.com/hellosatyajit/threadline). Its [Checks workflow](https://github.com/hellosatyajit/threadline/actions/workflows/checks.yml) installs from the lockfile, checks TypeScript, runs unit tests and fixture validation, and builds on Node 22.
 
 ## What the local integration proves
 

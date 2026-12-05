@@ -81,6 +81,29 @@ describe('chat route lifecycle (in process; providers mocked)', () => {
     expect((await POST(request())).status).toBe(409);
     expect(mocks.stream).not.toHaveBeenCalled();
   });
+  it('bounds streamed request bodies even without a content-length header', async () => {
+    let pulls = 0;
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls++;
+        controller.enqueue(new Uint8Array(10000));
+        if (pulls === 20) controller.close();
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const input = new Request('https://threadline.test/api/chat', {
+      method: 'POST',
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+    expect((await POST(input)).status).toBe(413);
+    expect(cancelled).toBe(true);
+    expect(pulls).toBeLessThan(20);
+    expect(mocks.stream).not.toHaveBeenCalled();
+  });
   it('streams an answer and saves it before signaling completion', async () => {
     const response = await POST(request());
     const events: StreamEvent[] = [];

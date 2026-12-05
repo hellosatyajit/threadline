@@ -1,5 +1,7 @@
 # Threadline
 
+[![Checks](https://github.com/hellosatyajit/threadline/actions/workflows/checks.yml/badge.svg)](https://github.com/hellosatyajit/threadline/actions/workflows/checks.yml)
+
 **Search the web. Keep the thread.**
 
 A TypeScript chat agent that uses Exa search, remembers original conversations in Supabase, and shows which earlier messages and source passages support an answer. Built for questions like “What did I ask on 3 November?” and “Has pricing changed since our last discussion?”
@@ -66,6 +68,8 @@ npm test
 npm run eval
 npm run build
 ```
+
+With the local Supabase stack running, `npm run test:integration` exercises real Auth, PostgREST, persistence, date/keyword retrieval, and user isolation. It creates and removes only disposable local fixture accounts and makes no paid API calls.
 
 - `npm test`: deterministic tests, including the **actual SQL migration in PGlite/Postgres**, ownership boundaries, atomic reservations, search behavior, timezones, and split UTF-8 streams. PGlite tests do not validate hosted Supabase configuration.
 - `npm run eval`: validates fourteen fixed-clock synthetic fixtures. **This is not a model-quality score.**

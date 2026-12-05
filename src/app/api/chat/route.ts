@@ -33,8 +33,28 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Invalid request origin.' }, { status: 403 });
   if (Number(request.headers.get('content-length')) > 40000)
     return Response.json({ error: 'Message is too large.' }, { status: 413 });
-  const raw = await request.text();
-  if (raw.length > 40000) return Response.json({ error: 'Message is too large.' }, { status: 413 });
+  const reader = request.body?.getReader();
+  if (!reader) return Response.json({ error: 'Missing request body.' }, { status: 400 });
+  let raw = '';
+  let bytes = 0;
+  const decoder = new TextDecoder();
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 40000) {
+        await reader.cancel();
+        return Response.json({ error: 'Message is too large.' }, { status: 413 });
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+  } catch {
+    return Response.json({ error: 'Could not read the request.' }, { status: 400 });
+  } finally {
+    reader.releaseLock();
+  }
   let json: unknown;
   try {
     json = JSON.parse(raw);
