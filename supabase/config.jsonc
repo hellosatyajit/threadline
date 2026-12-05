@@ -1,0 +1,59 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "threadline",
+  "api": {
+    "enabled": true,
+    "port": 54341,
+    "schemas": [
+      "public"
+    ],
+    "extra_search_path": [
+      "public",
+      "extensions"
+    ],
+    "max_rows": 1000
+  },
+  "db": {
+    "port": 54342,
+    "shadow_port": 54340,
+    "major_version": 17,
+    "seed": {
+      "enabled": false
+    },
+    "migrations": {
+      "enabled": true,
+      "schema_paths": []
+    }
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    "additional_redirect_urls": [
+      "http://127.0.0.1:3000/auth/callback",
+      "http://localhost:3000/auth/callback"
+    ],
+    "enable_anonymous_sign_ins": true,
+    "email": {
+      "enable_confirmations": true
+    }
+  },
+  "studio": {
+    "enabled": false
+  },
+  "realtime": {
+    "enabled": false
+  },
+  "storage": {
+    "enabled": false
+  },
+  "edge_runtime": {
+    "enabled": false
+  },
+  "analytics": {
+    "enabled": false
+  },
+  "local_smtp": {
+    "enabled": true,
+    "port": 54344
+  }
+}

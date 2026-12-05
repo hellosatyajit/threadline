@@ -1,0 +1,109 @@
+# Threadline
+
+**Search the web. Keep the thread.**
+
+A TypeScript chat agent that uses Exa search, remembers original conversations in Supabase, and shows which earlier messages and source passages support an answer. Built for questions like “What did I ask on 3 November?” and “Has pricing changed since our last discussion?”
+
+The original interface takes inspiration from Scira and Perplexity: a focused composer, readable answers, a compact history sidebar, and inspectable citations. No source code or brand assets from those products are included.
+
+## Run it
+
+Node **22.13+** and npm are required.
+
+```sh
+npm install
+npm run dev
+```
+
+Open **http://127.0.0.1:3000**. Without API configuration, you get a **recorded demo** with three synthetic scenarios. It makes no model or search calls and does not pretend its examples are live research. Demo chats reset on reload. Live chats persist in Supabase.
+
+## Enable live chat
+
+1. Copy `.env.example` to `.env.local`.
+2. Add these settings:
+
+| Variable                               | Purpose                                                            |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| `OPENAI_API_KEY`                       | Server-only model API credential                                   |
+| `OPENAI_MODEL`                         | Model ID; defaults to `gpt-4.1-mini`                               |
+| `OPENAI_BASE_URL`                      | Optional OpenAI-compatible **chat completions** endpoint           |
+| `EXA_API_KEY`                          | Server-only Exa search credential                                  |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL                                               |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key; a legacy anon key also works             |
+| `NEXT_PUBLIC_DEMO_MODE`                | Set `true` to force the recorded demo; leave `false` for live mode |
+
+3. Create a Supabase project. Apply `supabase/migrations/20261206000000_initial.sql` once in the SQL editor, or link your project and run the Supabase CLI migrations. Enable **Authentication → Anonymous Sign-Ins**. Email sign-in is optional; configure its redirect allowlist with your app’s `/auth/callback` URL.
+4. Restart `npm run dev`. A guest session is created automatically. Each user can see only their own conversations, messages, and evidence.
+
+Never use the Supabase service-role/secret key in the browser. The application does not require one. Never commit `.env.local` or put model/Exa credentials into `NEXT_PUBLIC_*` variables.
+
+**Guest memory:** it survives refreshes while the same authentication session remains. Clearing browser data or switching devices loses guest access. Link an email address through Account to retain access across devices. Deleting a thread deletes its messages and evidence; account deletion is not implemented.
+
+### Optional local Supabase
+
+With Docker running:
+
+```sh
+npx supabase@3.5.0 start
+```
+
+The included config uses API port **54341**, database port **54342**, and local email inbox port **54344**. The CLI applies migrations on first start and reports local credentials. Use its local URL and publishable/anon key in `.env.local`. Model and Exa credentials are still required for live answers. `npx supabase@3.5.0 stop` stops this project’s containers without deleting its database.
+
+## How to try the challenge
+
+1. Ask for a shortlist and include constraints such as team size, currency, or monthly billing. The answer should search when it needs current facts and expose its sources.
+2. Start another thread and refer to your previous question. Inspect **Earlier context** to check the recovered messages.
+3. Revisit the question on a later day and ask what changed. The agent should distinguish a verified change from a correction or missing baseline.
+4. Open a citation. Check the saved passage and separate retrieval, publication, and crawl dates.
+
+For historical scenarios before your account existed, use the recorded demo or the synthetic evaluation fixtures. The app does not quietly backdate real conversations.
+
+## Verification
+
+```sh
+npm run typecheck
+npm test
+npm run eval
+npm run build
+```
+
+- `npm test`: deterministic tests, including the **actual SQL migration in PGlite/Postgres**, ownership boundaries, atomic reservations, search behavior, timezones, and split UTF-8 streams. PGlite tests do not validate hosted Supabase configuration.
+- `npm run eval`: validates fourteen fixed-clock synthetic fixtures. **This is not a model-quality score.**
+- `npm run eval:live`: uses your configured model (paid calls) with recorded synthetic search evidence. Saves answers, routing, checks, latency, and usage to ignored `eval/results/latest.json`. History is supplied by the fixture, so this isolates routing/generation and does not measure end-to-end retrieval. Read every manual rubric: keyword matches and valid citation IDs do not prove semantic support.
+- `npx playwright install chromium && npm run test:e2e`: desktop/mobile browser checks for the recorded demo, source dialogs, history inspection, stop, deletion, and layout. Run against demo mode. Browser test files being present does not mean they have been executed.
+
+See `VERIFICATION.md` for the checks actually run during development and remaining gaps.
+
+## Deploy to Vercel
+
+1. Import the repository as a Next.js project. Use Node 22+ and the project root containing `package.json`.
+2. Add the live environment values above in Vercel. Keep preview and production databases separate when testing destructive actions.
+3. Apply the migration to the target Supabase database and enable anonymous sign-ins. Set the Auth Site URL and exact `/auth/callback` redirect URL to the deployed origin.
+4. Deploy. The `/api/chat` Node function streams and declares `maxDuration = 120`; the agent deadline is 105 seconds. Check that your Vercel plan supports this duration. No persistent filesystem, Redis, or worker service is required.
+5. Verify a real search, citations, a reload, a second thread recalling the first, stop/disconnect, and isolation in a second browser session. Run paid evals and review their rubrics before submission.
+
+The database enforces **6 requests/minute and 30/day per user, plus 300/day across the app**. These are rolling windows, enforced before paid model calls. Each answer has up to six Exa queries, three answering steps, and 3,000 output tokens per step; historical routing adds one small model call. Public guest sign-up still needs appropriate Supabase abuse controls and provider spending limits. Anonymous sign-up creates new identities; the app-wide limit caps that exposure.
+
+## Project map
+
+```text
+src/app/api/chat/route.ts      authenticated, bounded streaming lifecycle
+src/lib/server/history.ts     historical intent and Postgres retrieval
+src/lib/server/search.ts      the single web_search tool
+src/lib/server/prompt.ts      evidence, uncertainty, and temporal rules
+src/lib/time.ts                timezone-safe calendar boundaries
+src/components/               responsive chat, source and memory presentation
+supabase/migrations/          schema, RLS, and atomic turn reservations
+tests/                        deterministic and browser checks
+eval/                         fixed-clock scenarios and optional model runs
+DESIGN.md                     one-page architectural rationale
+docs/VIDEO.md                 60-second explanation outline
+```
+
+## Known limits
+
+History routing uses an English lexical trigger and a structured model pass. Postgres keyword retrieval can miss paraphrases; ambiguous dates may need clarification. Date recall is capped at 300 messages/60,000 characters and reports truncation. Keyword recall considers twelve matches and nearby context. The sidebar shows the latest 100 threads. Very long histories, non-English temporal requests, and semantic citation correctness need broader evaluation.
+
+Fresh search content is not guaranteed fresh just because it was retrieved now. Saved evidence is a baseline, not a complete web archive. Prompt-injection resistance uses bounded tools and explicit trust separation; the model can still make mistakes. Existing-account sign-in and email linking depend on Supabase SMTP/redirect configuration.
+
+The interface offers copy, stop, inspect, and delete. It intentionally omits attachments, scheduled monitoring, native Mac integration, multi-agent orchestration, and model-picker UI.
