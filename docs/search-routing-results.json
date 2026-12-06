@@ -1,0 +1,163 @@
+[
+  {
+    "label": "lookup-before",
+    "origin": "https://threadline-two-eta.vercel.app",
+    "generatedAt": "2026-12-06T20:42:53.976Z",
+    "fixture": "movie-lookup",
+    "firstTextMs": 3055,
+    "completeMs": 3938,
+    "checks": {
+      "complete": true,
+      "nonempty": true,
+      "validCitations": true,
+      "sourcesWhenRequested": false,
+      "lookupAttempted": false,
+      "recall": true,
+      "noUnnecessarySearch": true
+    },
+    "answer": "Sure! \"You Can See Everything\" is a phrase that could refer to different movies or shows depending on the context, but it doesn't directly match a well-known film title. Could you please clarify or provide more details? For example:\n\n- Is it a movie or a documentary?\n- Any notable actors, director, or year of release?\n- Plot or genre details you remember?\n\nThis will help me find the correct information about the movie you're interested in.",
+    "searchCount": 0,
+    "initialSearchChoice": null,
+    "missingCitations": null,
+    "sources": []
+  },
+  {
+    "label": "lookup-after-movie-lookup",
+    "origin": "https://threadline-o0i5b2ru8-iamsatyajit05s-projects.vercel.app",
+    "generatedAt": "2026-12-06T20:45:39.813Z",
+    "fixture": "movie-lookup",
+    "firstTextMs": 4666,
+    "completeMs": 7748,
+    "checks": {
+      "complete": true,
+      "nonempty": true,
+      "validCitations": true,
+      "sourcesWhenRequested": true,
+      "lookupAttempted": true,
+      "recall": true,
+      "noUnnecessarySearch": true
+    },
+    "answer": "\"You Can See Everything\" is a 2026 American documentary film directed and produced by Nathan Fielder and Lance Oppenheim. It chronicles the events leading up to and during the incarceration of Elizabeth Holmes, the founder of the blood-testing startup Theranos, who was convicted of fraud. The film covers the 34 days before Holmes begins her 11-year prison sentence as she and her partner Billy Evans invite a skeptical film crew to document their lives.\n\nWhat starts as an intimate portrait evolves into a three-year journey into the complexities surrounding Holmes. The filmmakers gained unprecedented access, filming in their home in Del Mar, California. After Holmes went to prison, the film included staged reenactments with Nathan Fielder playing himself, Amanda Seyfried as Holmes (a role she also played in the 2022 series \"The Dropout\"), and Christopher Abbott as Evans.\n\nThe film premiered as a secret screening at the Telluride Film Festival in September 2026 and was released in theaters in October 2026. It is acclaimed for its psychological depth and innovative documentary style. It runs about 2 hours and 54 minutes and was distributed by A24. The movie became a major success, grossing $118 million on a $7 million budget, and received awards like Best Direction and Best Documentary Feature at the Critics Choice Documentary Awards [1][2][3][4].\n\nIn summary, \"You Can See Everything\" is a documentary about Elizabeth Holmes\u2019 fall, blending real footage and performances to create a unique cinematic experience exploring truth, perception, and deception.",
+    "searchCount": 1,
+    "initialSearchChoice": "required",
+    "missingCitations": false,
+    "sources": [
+      {
+        "citation": 1,
+        "url": "https://a24films.com/films/you-can-see-everything"
+      },
+      {
+        "citation": 2,
+        "url": "https://www.imdb.com/title/tt45368240/"
+      },
+      {
+        "citation": 3,
+        "url": "https://www.rottentomatoes.com/m/you_can_see_everything"
+      },
+      {
+        "citation": 4,
+        "url": "https://en.wikipedia.org/wiki/You_Can_See_Everything"
+      }
+    ]
+  },
+  {
+    "label": "lookup-after-ambiguous-movie",
+    "origin": "https://threadline-o0i5b2ru8-iamsatyajit05s-projects.vercel.app",
+    "generatedAt": "2026-12-06T20:46:51.392Z",
+    "fixture": "ambiguous-movie",
+    "firstTextMs": 3989,
+    "completeMs": 7156,
+    "checks": {
+      "complete": true,
+      "nonempty": true,
+      "validCitations": true,
+      "sourcesWhenRequested": true,
+      "lookupAttempted": true,
+      "recall": true,
+      "noUnnecessarySearch": true
+    },
+    "answer": "The movie \"Crash\" is a 2004 American crime drama directed by Paul Haggis, who also co-wrote and produced it with Robert Moresco. It explores racial and social tensions in Los Angeles through interconnected stories during a 36-hour period. The film features an ensemble cast including Sandra Bullock, Don Cheadle, Matt Dillon, Thandiwe Newton, Brendan Fraser, and others.\n\n\"Crash\" was inspired by a real incident of a carjacking experienced by Haggis. It delves deeply into themes of race, class, family, and gender, set in the post-9/11 Los Angeles environment. The film premiered at the Toronto International Film Festival in 2004 and was released in theaters in May 2005. It was critically acclaimed for direction and performances, though some critics found its portrayal of race relations simplistic.\n\nThe film had a budget of $6.5 million and earned $98.4 million worldwide. It won three Academy Awards including Best Picture, Best Original Screenplay, and Best Film Editing. It also won BAFTA awards, including for Best Supporting Actress for Thandiwe Newton and Best Original Screenplay. The ensemble cast won the Screen Actors Guild Award for Outstanding Performance by a Cast in a Motion Picture [1][2][3][4].\n\nIf you want, I can provide a brief plot summary or further details on the cast and awards.",
+    "searchCount": 1,
+    "initialSearchChoice": "required",
+    "missingCitations": false,
+    "sources": [
+      {
+        "citation": 1,
+        "url": "https://www.imdb.com/title/tt0375679/"
+      },
+      {
+        "citation": 2,
+        "url": "https://en.wikipedia.org/wiki/Crash_(2004_film)"
+      },
+      {
+        "citation": 3,
+        "url": "https://www.rottentomatoes.com/m/1144992-crash"
+      },
+      {
+        "citation": 4,
+        "url": "https://www.netflix.com/title/70023961"
+      }
+    ]
+  },
+  {
+    "label": "lookup-after-unverified-movie",
+    "origin": "https://threadline-o0i5b2ru8-iamsatyajit05s-projects.vercel.app",
+    "generatedAt": "2026-12-06T20:48:03.453Z",
+    "fixture": "unverified-movie",
+    "firstTextMs": 3926,
+    "completeMs": 7668,
+    "checks": {
+      "complete": true,
+      "nonempty": true,
+      "validCitations": true,
+      "sourcesWhenRequested": true,
+      "lookupAttempted": true,
+      "recall": true,
+      "noUnnecessarySearch": true
+    },
+    "answer": "I could not find any information about a movie titled \"Zorblax Teapot 849271.\" However, there is a film called \"The Brass Teapot\" (2012) which is about a couple who find a magical brass teapot that gives them money when they hurt themselves. It's a fantasy comedy directed by Ramaa Mosley, starring Juno Temple and Michael Angarano. If you meant this movie or a similarly named one, please let me know. Otherwise, there seems to be no publicly available record of \"Zorblax Teapot 849271.\" Would you like details on \"The Brass Teapot\"?\n\n*Search sources were retrieved, but this answer did not link its claims to numbered citations. Verify claims against the source cards.*",
+    "searchCount": 1,
+    "initialSearchChoice": "required",
+    "missingCitations": true,
+    "sources": [
+      {
+        "citation": 1,
+        "url": "https://www.imdb.com/title/tt1935902/"
+      },
+      {
+        "citation": 2,
+        "url": "https://www.magpictures.com/thebrassteapot/"
+      },
+      {
+        "citation": 3,
+        "url": "https://en.wikipedia.org/wiki/The_Brass_Teapot"
+      },
+      {
+        "citation": 4,
+        "url": "https://www.moviefone.com/movie/teapot/A4e5n0JkzwbtX0PTvaf3h4/main/"
+      }
+    ]
+  },
+  {
+    "label": "lookup-after-movie-writing",
+    "origin": "https://threadline-o0i5b2ru8-iamsatyajit05s-projects.vercel.app",
+    "generatedAt": "2026-12-06T20:49:16.697Z",
+    "fixture": "movie-writing",
+    "firstTextMs": 9251,
+    "completeMs": 9289,
+    "checks": {
+      "complete": true,
+      "nonempty": true,
+      "validCitations": true,
+      "sourcesWhenRequested": true,
+      "lookupAttempted": true,
+      "recall": true,
+      "noUnnecessarySearch": true
+    },
+    "answer": "In a quaint village, a magical teapot discovers it can brew not just tea but memories, stirring forgotten moments in the hearts of those who drink from it. When a curious child unlocks its secret, the teapot embarks on a journey to mend broken families and heal old wounds.",
+    "searchCount": 0,
+    "initialSearchChoice": "none",
+    "missingCitations": false,
+    "sources": []
+  }
+]

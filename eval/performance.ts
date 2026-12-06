@@ -42,6 +42,18 @@ const fixtures = [
       'Check the current starting monthly price of Supabase Pro on its official pricing page. Include currency and billing unit, cite a source, and stay under 100 words.',
     seeded: false,
   },
+  { id: 'movie-lookup', question: 'share about you can see everything movie', seeded: false },
+  { id: 'ambiguous-movie', question: 'Tell me about the movie Crash.', seeded: false },
+  {
+    id: 'unverified-movie',
+    question: 'Tell me about the movie Zorblax Teapot 849271.',
+    seeded: false,
+  },
+  {
+    id: 'movie-writing',
+    question: 'Write a two-sentence fictional movie synopsis about a teapot. Do not search.',
+    seeded: false,
+  },
   {
     id: 'dated-recall',
     question: 'What did I ask you today? List my questions, without searching the web.',
@@ -53,7 +65,14 @@ const rows: Record<string, unknown>[] = [];
 await mkdir('eval/results', { recursive: true });
 for (let repetition = 0; repetition < Number(repetitions); repetition++) {
   for (const fixture of fixtures) {
-    if (fixtureId && fixture.id !== fixtureId) continue;
+    if (
+      fixtureId
+        ? fixture.id !== fixtureId
+        : ['movie-lookup', 'ambiguous-movie', 'unverified-movie', 'movie-writing'].includes(
+            fixture.id,
+          )
+    )
+      continue;
     if (rows.length) await setTimeout(60000);
     const ids = [crypto.randomUUID(), crypto.randomUUID()];
     try {
@@ -138,7 +157,9 @@ for (let repetition = 0; repetition < Number(repetitions); repetition++) {
         .map((e) => e.text)
         .join('');
       assert.equal(saved.data.text, answer, 'Streamed answer must match persisted text');
-      const citations = [...answer.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
+      const citations = [...answer.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\](?!\()/g)].flatMap((m) =>
+        m[1].split(',').map(Number),
+      );
       const checks = {
         complete: saved.data.status === 'complete',
         nonempty: Boolean(answer.trim()),
@@ -146,13 +167,18 @@ for (let repetition = 0; repetition < Number(repetitions); repetition++) {
           saved.data.evidence.some((e: { citation: number }) => e.citation === id),
         ),
         sourcesWhenRequested:
-          !['documentation', 'fresh-pricing'].includes(fixture.id) ||
+          !['documentation', 'fresh-pricing', 'movie-lookup'].includes(fixture.id) ||
           (citations.length > 0 && saved.data.evidence.length > 0),
+        lookupAttempted:
+          !['movie-lookup', 'ambiguous-movie', 'unverified-movie'].includes(fixture.id) ||
+          (Array.isArray(saved.data.metrics.searches) && saved.data.metrics.searches.length > 0) ||
+          saved.data.evidence.length > 0,
         recall:
           !fixture.seeded ||
           (/Neon/i.test(answer) && /Supabase/i.test(answer) && /50/.test(answer)),
         noUnnecessarySearch:
-          !['stable', 'dated-recall'].includes(fixture.id) || saved.data.evidence.length === 0,
+          !['stable', 'dated-recall', 'movie-writing'].includes(fixture.id) ||
+          saved.data.evidence.length === 0,
       };
       const row = {
         fixture: fixture.id,

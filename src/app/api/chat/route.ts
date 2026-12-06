@@ -6,8 +6,9 @@ import { chatModel } from '@/lib/server/model';
 import { planHistory, recentHistory, retrieveHistory } from '@/lib/server/history';
 import { createSearch, type SearchTiming } from '@/lib/server/search';
 import { answerInstructions } from '@/lib/server/prompt';
+import { initialSearchChoice } from '@/lib/server/search-policy';
 import { validTimezone } from '@/lib/time';
-import { buildHistoryContext, unsupportedCitations } from '@/lib/evidence';
+import { buildHistoryContext, unsupportedCitations, missingCitations } from '@/lib/evidence';
 import type { ChatMessage, MemoryItem, Source, StreamEvent } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -189,6 +190,8 @@ export async function POST(request: Request) {
               plan.intent === 'revalidate' ||
               /\b(pric(?:e|es|ing)|cost|availability|latest|news)\b/i.test(input.text),
           });
+          const firstToolChoice = initialSearchChoice(input.text, plan.intent, memory.length > 0);
+          metrics.initialSearchChoice = firstToolChoice;
           metrics.historyIntent = plan.intent;
           metrics.historyIds = memory.map((item) => item.id);
           metrics.historyTruncated = history.truncated;
@@ -217,6 +220,7 @@ export async function POST(request: Request) {
             tools: { web_search: webSearch },
             stopWhen: isStepCount(3),
             prepareStep: ({ stepNumber }) => {
+              if (stepNumber === 0) return { toolChoice: firstToolChoice };
               const needsCoverage =
                 plan.intent === 'revalidate' ||
                 /\b(compare|comparison|versus|vs|shortlist)\b/i.test(input.text);
@@ -256,7 +260,15 @@ export async function POST(request: Request) {
           } else {
             status = 'complete';
           }
+          const missing = missingCitations(text, sources);
+          metrics.missingCitations = missing;
           const invalid = unsupportedCitations(text, sources);
+          if (missing) {
+            const note =
+              '\n\n*Search sources were retrieved, but this answer did not link its claims to numbered citations. Verify claims against the source cards.*';
+            text += note;
+            emit({ type: 'delta', text: note });
+          }
           if (invalid.length) {
             const note = `\n\n*Some references could not be verified (${invalid.map((id) => `[${id}]`).join(', ')}). Treat those claims as unsupported.*`;
             text += note;

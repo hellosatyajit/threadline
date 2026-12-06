@@ -19,6 +19,10 @@ export function unsupportedCitations(text: string, sources: Source[]): number[] 
   return [...new Set(used.filter((id) => !known.has(id)))];
 }
 
+export function missingCitations(text: string, sources: Source[]): boolean {
+  return sources.length > 0 && !/\[\d+(?:\s*,\s*\d+)*\](?!\()/.test(text);
+}
+
 export function citationMarkdown(text: string, sources: Source[]): string {
   const known = new Set(sources.map((source) => source.citation));
   // Only map references backed by this answer's stored evidence.

@@ -6,6 +6,7 @@ import { cases, clock, timezone } from './cases';
 import { chatModel, hasModelAuth, DEFAULT_MODEL } from '../src/lib/server/model';
 import { planHistory } from '../src/lib/server/history';
 import { answerInstructions } from '../src/lib/server/prompt';
+import { initialSearchChoice } from '../src/lib/server/search-policy';
 import { unsupportedCitations } from '../src/lib/evidence';
 
 if (!hasModelAuth())
@@ -51,7 +52,18 @@ for (const fixture of cases) {
         }),
       },
       stopWhen: isStepCount(3),
-      prepareStep: ({ stepNumber }) => (stepNumber >= 2 ? { toolChoice: 'none' as const } : {}),
+      prepareStep: ({ stepNumber }) =>
+        stepNumber === 0
+          ? {
+              toolChoice: initialSearchChoice(
+                fixture.question,
+                plan.intent,
+                fixture.history.length > 0,
+              ),
+            }
+          : stepNumber >= 2
+            ? { toolChoice: 'none' as const }
+            : {},
       abortSignal: signal,
       maxOutputTokens: 1600,
       maxRetries: 0,

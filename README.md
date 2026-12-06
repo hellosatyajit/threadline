@@ -100,6 +100,10 @@ The database enforces **6 requests/minute and 30/day per user, plus 300/day acro
 
 `vercel.json` places functions in Sydney, alongside this project's Supabase database. Change this region if your database is elsewhere. The Node route records authentication, reservation, history planning/retrieval, individual search and evidence-write timings, model-call timings, and first answer text. Final-save duration is logged after persistence. Client Performance entries `threadline.first-text` and `threadline.complete` include conversation creation and network time.
 
+[Search-routing verification](docs/SEARCH-ROUTING.md) covers the unfamiliar-movie failure and related limits.
+
+Recognized public lookups (including movie titles), explicit searches and revalidation with a recovered baseline require the first `web_search` call in code. Pure recall, supplied-text writing and explicit no-search requests skip it. Other inputs remain model-routed; instructions require looking up unfamiliar public names before clarification. These English rules are deliberately bounded and can miss paraphrases or misclassify requests. Answers that retrieve sources but omit numbered citations now carry a visible warning rather than silently appearing supported.
+
 The single `web_search` tool uses cached Exa Lite highlights for ordinary research, and fresh Auto retrieval for current prices, availability, news and revalidation. Fresh crawling has a five-second budget; cached fallback is explicitly disclosed to the model. Saved evidence contains the exact excerpt passed to the model plus bounded additional context. Sources appear after each query's evidence is saved. Simple questions normally get one tool round; comparisons, revalidation and search recovery can use a second, with the six-query cap unchanged.
 
 To compare two immutable deployments with real model/search calls:
@@ -107,9 +111,11 @@ To compare two immutable deployments with real model/search calls:
 ```sh
 npm run benchmark:live -- https://baseline-deployment.vercel.app baseline 2
 npm run benchmark:live -- https://candidate-deployment.vercel.app candidate 2
+# Optional lookup regressions (one fixture at a time):
+npm run benchmark:live -- https://candidate-deployment.vercel.app movie-check 1 movie-lookup
 ```
 
-The benchmark creates a guest identity and disposable conversations in the configured Supabase project. It checks persisted answers, citations and dated recall, removes its conversations, and leaves the guest Auth identity. Reports go to ignored `eval/results/performance-<label>.json`. Cases are spaced by a minute for low provider quotas. Use a protected deployment's `VERCEL_AUTOMATION_BYPASS_SECRET` only in your ignored environment when needed. Reports contain synthetic test answers and public source passages; never substitute private prompts when publishing results. Compare client timings between versions: earlier versions started their internal timer after reservation. Small samples do not establish p95 latency or causality for each individual optimization.
+The benchmark creates a guest identity and disposable conversations in the configured Supabase project. It checks persisted answers, citations and dated recall, removes its conversations, and leaves the guest Auth identity. Reports go to ignored `eval/results/performance-<label>.json`. Cases are spaced by a minute for low provider quotas. Optional fixture IDs `movie-lookup`, `ambiguous-movie`, `unverified-movie`, and `movie-writing` exercise search routing; they are excluded from the default four-case latency suite. Inspect ambiguous/unverified answers manually: a successful search does not prove a correct match. Use a protected deployment's `VERCEL_AUTOMATION_BYPASS_SECRET` only in your ignored environment when needed. Reports contain synthetic test answers and public source passages; never substitute private prompts when publishing results. Compare client timings between versions: earlier versions started their internal timer after reservation. Small samples do not establish p95 latency or causality for each individual optimization.
 
 ## Project map
 

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   stream: vi.fn(),
   recent: vi.fn(),
+  search: vi.fn(),
   after: [] as (() => Promise<void>)[],
 }));
 vi.mock('next/server', () => ({
@@ -23,7 +24,7 @@ vi.mock('@/lib/server/history', () => ({
   planHistory: async () => ({ intent: 'chat', query: '', startDate: null, endDate: null }),
   retrieveHistory: async () => ({ items: [], truncated: false }),
 }));
-vi.mock('@/lib/server/search', () => ({ createSearch: () => ({}) }));
+vi.mock('@/lib/server/search', () => ({ createSearch: mocks.search }));
 vi.mock('ai', async (original) => ({
   ...(await original<typeof import('ai')>()),
   streamText: mocks.stream,
@@ -51,6 +52,7 @@ beforeEach(() => {
   mocks.configured = true;
   mocks.after = [];
   mocks.rpc.mockReset().mockResolvedValue({ error: null });
+  mocks.search.mockReset().mockReturnValue({});
   mocks.recent.mockReset().mockResolvedValue([]);
   mocks.auth.mockReset().mockResolvedValue({ db: { rpc: mocks.rpc }, user: { id: 'user' } });
   mocks.stream.mockReset().mockImplementation(() => ({
@@ -121,6 +123,7 @@ describe('chat route lifecycle (in process; providers mocked)', () => {
     expect(events.at(-1)).toMatchObject({ type: 'done', status: 'complete' });
     expect(Object.keys(mocks.stream.mock.calls[0][0].tools)).toEqual(['web_search']);
     const prepare = mocks.stream.mock.calls[0][0].prepareStep;
+    expect(prepare({ stepNumber: 0 })).toEqual({ toolChoice: 'auto' });
     expect(prepare({ stepNumber: 1 })).toEqual({ toolChoice: 'none' });
     expect(mocks.rpc.mock.calls[1][1].p_metrics).toMatchObject({
       authMs: expect.any(Number),
@@ -130,6 +133,35 @@ describe('chat route lifecycle (in process; providers mocked)', () => {
     });
   });
 
+  it('requires the first search for an unfamiliar movie and then allows an answer', async () => {
+    const response = await POST(
+      request({ ...body, text: 'share about you can see everything movie' }),
+    );
+    await response.text();
+    const prepare = mocks.stream.mock.calls[0][0].prepareStep;
+    expect(prepare({ stepNumber: 0 })).toEqual({ toolChoice: 'required' });
+    expect(prepare({ stepNumber: 1 })).toEqual({ toolChoice: 'none' });
+    expect(mocks.rpc.mock.calls.at(-1)![1].p_metrics.initialSearchChoice).toBe('required');
+    expect(Object.keys(mocks.stream.mock.calls[0][0].tools)).toEqual(['web_search']);
+  });
+  it('saves and streams a warning when retrieved sources lack inline citations', async () => {
+    mocks.search.mockImplementation(({ sources }) => {
+      sources.push({ citation: 1 });
+      return {};
+    });
+    const response = await POST(request());
+    const events: StreamEvent[] = [];
+    await readEventStream(response.body!, (event) => events.push(event));
+    const saved = mocks.rpc.mock.calls.at(-1)![1];
+    expect(saved.p_metrics.missingCitations).toBe(true);
+    expect(saved.p_text).toContain('did not link its claims');
+    expect(
+      events
+        .filter((e) => e.type === 'delta')
+        .map((e) => e.text)
+        .join(''),
+    ).toBe(saved.p_text);
+  });
   it('preserves a second search round for comparisons but forces a final answer', async () => {
     const response = await POST(
       request({ ...body, text: 'Compare Neon versus Supabase pricing.' }),

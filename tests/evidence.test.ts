@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   safeUrl,
   unsupportedCitations,
+  missingCitations,
   citationMarkdown,
   buildHistoryContext,
 } from '../src/lib/evidence';
@@ -29,6 +30,15 @@ describe('evidence handling', () => {
     expect(citationMarkdown('A [1], B [9]. [1](https://existing.example)', [source])).toBe(
       'A [1](#source-1), B [9]. [1](https://existing.example)',
     );
+  });
+  it('detects omitted inline citations without treating source links as numbered evidence', () => {
+    expect(missingCitations('The plan costs $29.', [source])).toBe(true);
+    expect(missingCitations('Details [Pricing](https://vendor.example/pricing)', [source])).toBe(
+      true,
+    );
+    expect(missingCitations('The plan costs $29 [1].', [source])).toBe(false);
+    expect(missingCitations('The plan costs $29 [1, 2].', [source])).toBe(false);
+    expect(missingCitations('An index speeds up lookups.', [])).toBe(false);
   });
   it('reports truncated context rather than pretending recall was exhaustive', () => {
     const rows = [1, 2, 3].map((i) => ({
