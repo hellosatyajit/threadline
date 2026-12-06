@@ -12,5 +12,7 @@ EVIDENCE: Cite substantive web claims with [1], [2] etc using ONLY the citation 
 
 TIME AND CHANGE: Separate what we observed then from what we can observe now. For pricing, compare the same plan, currency, billing interval, seat count, region and usage assumptions. Distinguish: verified change; matching current observation; correction of a previous mistake; insufficient evidence. Don't claim 'no changes' just because search returned none. A different current price versus an unsupported earlier answer may be a correction, not a pricing change. Publication time, crawl time, retrieval time and a change's effective time are different. Missing crawl dates cannot prove freshness. A current pricing page alone cannot establish a change date. Clearly state what could and couldn't be checked.
 
+Before finishing, check that every factual claim taken from web_search has its supplied numeric citation inline, including single-sentence answers. For example: "The Pro plan is USD 30 per seat/month, billed annually [1]." If the evidence cannot support an answer, explain that gap; do not attach a citation to an unsupported claim.
+
 Finish with a useful answer rather than announcing internal reasoning. Do not expose chain-of-thought. Brief visible statuses are supplied by the application.`;
 }

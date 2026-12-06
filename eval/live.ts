@@ -1,6 +1,7 @@
 import { generateText, tool, isStepCount } from 'ai';
 import { z } from 'zod';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { setTimeout } from 'node:timers/promises';
 import { cases, clock, timezone } from './cases';
 import { chatModel, hasModelAuth, DEFAULT_MODEL } from '../src/lib/server/model';
 import { planHistory } from '../src/lib/server/history';
@@ -12,7 +13,14 @@ if (!hasModelAuth())
     'Configure AI Gateway authentication in .env.local (API key or Vercel OIDC). This evaluation uses paid model calls, but no Exa calls.',
   );
 const report = [];
+const caseDelay = z.coerce
+  .number()
+  .int()
+  .min(0)
+  .max(60000)
+  .parse(process.env.EVAL_CASE_DELAY_MS ?? 0);
 for (const fixture of cases) {
+  if (report.length) await setTimeout(caseDelay);
   const start = Date.now();
   let searches = 0;
   try {
@@ -60,6 +68,7 @@ for (const fixture of cases) {
       ),
       search: !fixture.requireSearch || searches > 0,
       citationIds: unsupportedCitations(text, searches ? fixture.sources : []).length === 0,
+      citationsPresent: !searches || !fixture.sources.length || /\[\d+(?:\s*,\s*\d+)*\]/.test(text),
     };
     report.push({
       id: fixture.id,

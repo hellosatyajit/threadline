@@ -2,20 +2,20 @@
 
 Status on **6 December 2026**. This file distinguishes executed checks from planned checks; a runnable demo is not proof that paid providers or deployment work.
 
-| Check                        | Evidence / status                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install                      | `npm install` completed; lockfile committed                                                                                                       |
-| Production build             | `npm run build` passed on Node 26.7.0                                                                                                             |
-| TypeScript                   | `npm run typecheck` passed                                                                                                                        |
-| Unit/database tests          | `npm test`: 28 tests passed                                                                                                                       |
-| Real local Supabase          | `npm run test:integration` passed against Auth + PostgREST + Postgres 17                                                                          |
-| Synthetic fixtures           | `npm run eval` validated 14 scenarios; this is not an accuracy score                                                                              |
-| Desktop/mobile browser suite | Written but not run: browser access to the local preview was denied                                                                               |
-| Visual inspection            | Pending browser access; no screenshot or accessibility pass claimed                                                                               |
-| Actual model + Exa           | Live Exa search passed; Gateway OIDC authenticates, but model requests return 403 until the workspace adds a credit card for free credits         |
-| Paid model evaluation        | Blocked by Gateway billing activation; no quality or latency score claimed                                                                        |
-| Hosted Supabase              | Dedicated project form prepared in the user’s organization; database password and creation await manual completion                                |
-| Vercel deployment            | READY in iamsatyajit05s-projects at https://threadline-two-eta.vercel.app; currently recorded demo, with deployment protection reported by Vercel |
+| Check                        | Evidence / status                                                                                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Install                      | `npm install` completed; lockfile committed                                                                                                                                                                        |
+| Production build             | `npm run build` passed on Node 26.7.0                                                                                                                                                                              |
+| TypeScript                   | `npm run typecheck` passed                                                                                                                                                                                         |
+| Unit/database tests          | `npm test`: 28 tests passed                                                                                                                                                                                        |
+| Real local Supabase          | `npm run test:integration` passed against Auth + PostgREST + Postgres 17                                                                                                                                           |
+| Synthetic fixtures           | `npm run eval` validated 14 scenarios; this is not an accuracy score                                                                                                                                               |
+| Desktop/mobile browser suite | Written but not run: browser access to the local preview was denied                                                                                                                                                |
+| Visual inspection            | Pending browser access; no screenshot or accessibility pass claimed                                                                                                                                                |
+| Actual model + Exa           | Live Exa search passed; a real Gateway generation with the funded API key succeeded. Combined authenticated chat remains pending                                                                                   |
+| Paid model evaluation        | Initial run encountered a 5-request/minute Gateway route limit. Paced rerun in progress; missing citations now trigger review. No aggregate accuracy score claimed                                                 |
+| Hosted Supabase              | New Threadline project is healthy; schema applied, exact auth callbacks configured, and unauthenticated reads rejected on all three chat tables. Guest sign-in approval pending                                    |
+| Vercel deployment            | READY in iamsatyajit05s-projects at https://threadline-two-eta.vercel.app with live service environment values; deployed API validation returned HTTP 400 as expected. Vercel Authentication still protects access |
 
 The public source repository is [hellosatyajit/threadline](https://github.com/hellosatyajit/threadline). Its [Checks workflow](https://github.com/hellosatyajit/threadline/actions/workflows/checks.yml) installs from the lockfile, checks TypeScript, runs unit tests and fixture validation, and builds on Node 22.
 
@@ -26,9 +26,9 @@ Disposable accounts exercised real Supabase anonymous sign-in, an atomic reserva
 ## Remaining acceptance checks
 
 1. Review desktop and narrow-screen layouts; run the browser suite and inspect its screenshots. Check keyboard and screen-reader behavior, not just CSS bounds.
-2. Activate AI Gateway access in the selected Vercel workspace. Run a real current-facts question and inspect every cited passage. Run the paid synthetic evaluation and review its semantic rubrics.
+2. Complete the paced paid evaluation and review its semantic rubrics. Run a real current-facts question through the authenticated deployed API and inspect every cited passage. The current Gateway route enforces five model requests per minute, below the app's own request limit.
 3. Verify returning-user email sign-in and guest-to-email linking against the target Supabase configuration. Check user isolation again on the hosted project.
-4. Configure the hosted database, redeploy live mode, and verify streaming, stop/disconnect, reload persistence, cross-thread recall, provider failure, and rate-limit behavior.
+4. Enable guest sign-in after approval and verify hosted streaming, stop/disconnect, reload persistence, cross-thread recall, provider failure, and rate-limit behavior. The schema and service environment are already configured.
 5. Confirm the public repository is accessible, CI passes, and `DESIGN.md` is present before submitting.
 
 ## Practical limits

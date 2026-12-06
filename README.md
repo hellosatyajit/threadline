@@ -4,7 +4,7 @@
 
 **Search the web. Keep the thread.**
 
-[Deployed demo](https://threadline-two-eta.vercel.app) — recorded examples until hosted database and AI Gateway activation are completed; Vercel may require sign-in.
+[Deployment](https://threadline-two-eta.vercel.app) — hosted services are configured; see `VERIFICATION.md` for current acceptance checks. Vercel may require sign-in.
 
 A TypeScript chat agent that uses Exa search, remembers original conversations in Supabase, and shows which earlier messages and source passages support an answer. Built for questions like “What did I ask on 3 November?” and “Has pricing changed since our last discussion?”
 
@@ -37,7 +37,7 @@ Open **http://127.0.0.1:3000**. Without API configuration, you get a **recorded 
 | `NEXT_PUBLIC_DEMO_MODE`                | Set `true` to force the recorded demo; leave `false` for live mode      |
 
 3. Create a Supabase project. Apply `supabase/migrations/20261206000000_initial.sql` once in the SQL editor, or link your project and run the Supabase CLI migrations. Enable **Authentication → Anonymous Sign-Ins**. Email sign-in is optional; configure its redirect allowlist with your app’s `/auth/callback` URL.
-4. On Vercel, AI Gateway uses the project’s managed OIDC authentication automatically. Locally, run `npx vercel link` for this project to obtain a token, or configure `AI_GATEWAY_API_KEY`. Local OIDC tokens expire after 12 hours; refresh with `vercel env pull` into a separate ignored file and merge the token so local-only values are preserved. `vercel dev` can refresh tokens automatically.
+4. Set `AI_GATEWAY_API_KEY` for server-side Gateway authentication, or let Vercel use the project’s managed OIDC when no API key is set. Locally, `npx vercel link` can obtain an OIDC token instead. Local OIDC tokens expire after 12 hours; refresh with `vercel env pull` into a separate ignored file and merge the token so local-only values are preserved. `vercel dev` can refresh tokens automatically.
 5. Restart `npm run dev`. A guest session is created automatically. Each user can see only their own conversations, messages, and evidence.
 
 If Gateway returns a 403 asking for a credit card to use free credits, complete workspace activation in the Vercel dashboard. The app does not add payment methods or purchase credits.
@@ -79,6 +79,7 @@ With the local Supabase stack running, `npm run test:integration` exercises real
 - `npm test`: deterministic tests, including the **actual SQL migration in PGlite/Postgres**, ownership boundaries, atomic reservations, search behavior, timezones, and split UTF-8 streams. PGlite tests do not validate hosted Supabase configuration.
 - `npm run eval`: validates fourteen fixed-clock synthetic fixtures. **This is not a model-quality score.**
 - `npm run eval:live`: uses your configured model (paid calls) with recorded synthetic search evidence. Saves answers, routing, checks, latency, and usage to ignored `eval/results/latest.json`. History is supplied by the fixture, so this isolates routing/generation and does not measure end-to-end retrieval. Read every manual rubric: keyword matches and valid citation IDs do not prove semantic support.
+- On a low-quota Gateway route, use `EVAL_CASE_DELAY_MS=60000 npm run eval:live` to space cases by a minute. This delay is excluded from answer latency. Missing citations after a successful search are flagged for review; an abstention may legitimately need none.
 - `npx playwright install chromium && npm run test:e2e`: desktop/mobile browser checks for the recorded demo, source dialogs, history inspection, stop, deletion, and layout. Run against demo mode. Browser test files being present does not mean they have been executed.
 
 See `VERIFICATION.md` for the checks actually run during development and remaining gaps.
@@ -86,7 +87,7 @@ See `VERIFICATION.md` for the checks actually run during development and remaini
 ## Deploy to Vercel
 
 1. Import the repository as a Next.js project. Use Node 22+ and the project root containing `package.json`.
-2. Add the Exa and Supabase environment values above in Vercel. Gateway authentication uses the deployment’s OIDC token; do not upload a local `VERCEL_OIDC_TOKEN`. Keep preview and production databases separate when testing destructive actions.
+2. Add the Exa and Supabase environment values above in Vercel. Use a sensitive `AI_GATEWAY_API_KEY` or the deployment’s managed OIDC token; do not upload a local `VERCEL_OIDC_TOKEN`. Keep preview and production databases separate when testing destructive actions.
 3. Apply the migration to the target Supabase database and enable anonymous sign-ins. Set the Auth Site URL and exact `/auth/callback` redirect URL to the deployed origin.
 4. Deploy. The `/api/chat` Node function streams and declares `maxDuration = 120`; the agent deadline is 105 seconds. Check that your Vercel plan supports this duration. No persistent filesystem, Redis, or worker service is required.
 5. Verify a real search, citations, a reload, a second thread recalling the first, stop/disconnect, and isolation in a second browser session. Run paid evals and review their rubrics before submission.
