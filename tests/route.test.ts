@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   rpc: vi.fn(),
   stream: vi.fn(),
+  recent: vi.fn(),
   after: [] as (() => Promise<void>)[],
 }));
 vi.mock('next/server', () => ({
@@ -18,7 +19,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/server/model', () => ({ chatModel: () => ({}) }));
 vi.mock('@/lib/server/history', () => ({
-  recentHistory: async () => [],
+  recentHistory: mocks.recent,
   planHistory: async () => ({ intent: 'chat', query: '', startDate: null, endDate: null }),
   retrieveHistory: async () => ({ items: [], truncated: false }),
 }));
@@ -50,6 +51,7 @@ beforeEach(() => {
   mocks.configured = true;
   mocks.after = [];
   mocks.rpc.mockReset().mockResolvedValue({ error: null });
+  mocks.recent.mockReset().mockResolvedValue([]);
   mocks.auth.mockReset().mockResolvedValue({ db: { rpc: mocks.rpc }, user: { id: 'user' } });
   mocks.stream.mockReset().mockImplementation(() => ({
     fullStream: (async function* () {
@@ -118,6 +120,34 @@ describe('chat route lifecycle (in process; providers mocked)', () => {
     ]);
     expect(events.at(-1)).toMatchObject({ type: 'done', status: 'complete' });
     expect(Object.keys(mocks.stream.mock.calls[0][0].tools)).toEqual(['web_search']);
+    const prepare = mocks.stream.mock.calls[0][0].prepareStep;
+    expect(prepare({ stepNumber: 1 })).toEqual({ toolChoice: 'none' });
+    expect(mocks.rpc.mock.calls[1][1].p_metrics).toMatchObject({
+      authMs: expect.any(Number),
+      reserveMs: expect.any(Number),
+      planningMs: expect.any(Number),
+      historyRetrievalMs: expect.any(Number),
+    });
+  });
+
+  it('preserves a second search round for comparisons but forces a final answer', async () => {
+    const response = await POST(
+      request({ ...body, text: 'Compare Neon versus Supabase pricing.' }),
+    );
+    await response.text();
+    const prepare = mocks.stream.mock.calls[0][0].prepareStep;
+    expect(prepare({ stepNumber: 1 })).toEqual({});
+    expect(prepare({ stepNumber: 2 })).toEqual({ toolChoice: 'none' });
+  });
+  it('finalizes the reserved answer if the overlapping history read fails', async () => {
+    mocks.recent.mockRejectedValueOnce(new Error('History unavailable'));
+    const response = await POST(request());
+    await response.text();
+    expect(mocks.stream).not.toHaveBeenCalled();
+    expect(mocks.rpc.mock.calls.at(-1)).toEqual([
+      'finish_turn',
+      expect.objectContaining({ p_status: 'failed' }),
+    ]);
   });
   it('saves partial output and a failed status after provider failure', async () => {
     mocks.stream.mockImplementationOnce(() => ({

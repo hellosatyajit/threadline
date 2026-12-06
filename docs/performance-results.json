@@ -1,0 +1,728 @@
+{
+  "model": "openai/gpt-4.1-mini",
+  "baselineCommit": "ee97893ea80dfa8a83aa6d537307abe1cf000c92",
+  "reports": [
+    {
+      "origin": "https://threadline-5i71flf2r-iamsatyajit05s-projects.vercel.app",
+      "label": "baseline",
+      "generatedAt": "2026-12-06T18:09:31.426Z",
+      "scope": "Hosted API SSE timings from a developer machine. Conversation setup excluded; identical disposable fixtures; provider caches and load uncontrolled. Guest Auth identity remains after test-chat cleanup.",
+      "rows": [
+        {
+          "fixture": "stable",
+          "repetition": 0,
+          "firstEventMs": 1760,
+          "firstTextMs": 3084,
+          "firstSourceMs": null,
+          "completeMs": 4488,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "A database index is a data structure that improves the speed of data retrieval operations on a database table by allowing quick lookup of rows without scanning the entire table. It works similarly to an index in a book, pointing to the location of data based on key values.",
+          "inputTokens": 875,
+          "outputTokens": 54,
+          "sources": [],
+          "stages": {}
+        },
+        {
+          "fixture": "documentation",
+          "repetition": 0,
+          "firstEventMs": 1899,
+          "firstTextMs": 7438,
+          "firstSourceMs": 6679,
+          "completeMs": 9882,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The Node.js event loop enables non-blocking I/O on a single JavaScript thread by offloading operations to the system kernel. It cycles through phases\u2014timers, pending callbacks, poll, check, and close callbacks\u2014processing their respective callback queues in FIFO order. Poll waits for I/O events, timers execute scheduled timeouts, and setImmediate callbacks run in the check phase. `process.nextTick()` is executed immediately after the current operation, ahead of the event loop. The event loop only exits when no asynchronous operations remain [1]. This design allows efficient concurrency despite single-threaded JavaScript.\n\nSources:\n- https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick [1]\n- https://nodejs.org/learn/asynchronous-work/understanding-processnexttick [3]",
+          "inputTokens": 8952,
+          "outputTokens": 191,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick"
+            },
+            {
+              "citation": 2,
+              "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop"
+            },
+            {
+              "citation": 3,
+              "url": "https://nodejs.org/learn/asynchronous-work/understanding-processnexttick"
+            },
+            {
+              "citation": 4,
+              "url": "https://nodejs.org/api/timers.html"
+            }
+          ],
+          "stages": {}
+        },
+        {
+          "fixture": "fresh-pricing",
+          "repetition": 0,
+          "firstEventMs": 1828,
+          "firstTextMs": 10454,
+          "firstSourceMs": 9700,
+          "completeMs": 12479,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The current starting monthly price for Supabase Pro is $25 USD per month. This includes 8 GB disk size per project, $10/month in compute credits covering one Micro compute instance, 250 GB egress, 100,000 monthly active users (MAUs), daily backups for 7 days, and email support. Additional usage beyond included quotas is billed extra. The billing is organization-based and monthly [1][2]. \n\nSource: Supabase official pricing page https://supabase.com/pricing [1]",
+          "inputTokens": 8964,
+          "outputTokens": 149,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://supabase.com/pricing"
+            },
+            {
+              "citation": 2,
+              "url": "https://supabase.com/kb/faqs/platform/database-only-cost"
+            },
+            {
+              "citation": 3,
+              "url": "https://github.com/supabase/supabase/blob/b6c0c606/packages/shared-data/plans.ts"
+            },
+            {
+              "citation": 4,
+              "url": "https://supabase.com/docs/guides/platform/billing-faq"
+            },
+            {
+              "citation": 5,
+              "url": "https://supabase.com/docs/guides/platform/billing-on-supabase"
+            }
+          ],
+          "stages": {}
+        },
+        {
+          "fixture": "dated-recall",
+          "repetition": 0,
+          "firstEventMs": 1769,
+          "firstTextMs": 5189,
+          "firstSourceMs": null,
+          "completeMs": 6520,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "Today, you asked:\n\n1. \"For this synthetic fixture, compare Neon and Supabase for my Node app with a USD 50 monthly budget.\"\n2. \"What did I ask you today? List my questions, without searching the web.\"\n\nLet me know if you'd like me to proceed with the comparison or anything else!",
+          "inputTokens": 1080,
+          "outputTokens": 67,
+          "sources": [],
+          "stages": {}
+        },
+        {
+          "fixture": "stable",
+          "repetition": 1,
+          "firstEventMs": 2457,
+          "firstTextMs": 3791,
+          "firstSourceMs": null,
+          "completeMs": 4918,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "A database index is a data structure that improves the speed of data retrieval operations on a database table by providing quick access to rows based on key values. It functions similarly to an index in a book, allowing the database engine to find records without scanning the entire table.",
+          "inputTokens": 875,
+          "outputTokens": 55,
+          "sources": [],
+          "stages": {}
+        },
+        {
+          "fixture": "documentation",
+          "repetition": 1,
+          "firstEventMs": 1675,
+          "firstTextMs": 6803,
+          "firstSourceMs": 5941,
+          "completeMs": 9011,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The Node.js event loop enables non-blocking I/O on a single thread by offloading operations to the system kernel. It operates in phases: timers, pending callbacks, idle/prepare, poll, check, and close callbacks. Each phase executes its queue of callbacks before moving to the next. The poll phase retrieves new I/O events and executes I/O callbacks, setImmediate callbacks run in the check phase, and timers' callbacks run in the timers phase. The loop cycles continuously while async operations are outstanding, allowing efficient concurrency.\n\nSource: Node.js official documentation [1].",
+          "inputTokens": 8952,
+          "outputTokens": 142,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick"
+            },
+            {
+              "citation": 2,
+              "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop"
+            },
+            {
+              "citation": 3,
+              "url": "https://nodejs.org/learn/asynchronous-work/understanding-processnexttick"
+            },
+            {
+              "citation": 4,
+              "url": "https://nodejs.org/api/timers.html"
+            }
+          ],
+          "stages": {}
+        },
+        {
+          "fixture": "fresh-pricing",
+          "repetition": 1,
+          "firstEventMs": 1902,
+          "firstTextMs": 6978,
+          "firstSourceMs": 6044,
+          "completeMs": 9178,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The current starting monthly price of the Supabase Pro plan is $25 USD per month. This includes 8 GB disk size per project, $10/month in compute credits (covering one Micro compute instance), 250 GB egress, email support, daily backups for 7 days, and other features. Additional projects on the Pro plan cost $10/month each for compute. Billing is per month, and projects on paid plans do not pause for inactivity [1][2]. \n\nSource: Supabase official pricing page, https://supabase.com/pricing [1].",
+          "inputTokens": 6678,
+          "outputTokens": 146,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://supabase.com/pricing"
+            },
+            {
+              "citation": 2,
+              "url": "https://supabase.com/kb/faqs/platform/database-only-cost"
+            },
+            {
+              "citation": 3,
+              "url": "https://github.com/supabase/supabase/blob/master/packages/shared-data/plans.ts"
+            },
+            {
+              "citation": 4,
+              "url": "https://supabase.com/database"
+            }
+          ],
+          "stages": {}
+        },
+        {
+          "fixture": "dated-recall",
+          "repetition": 1,
+          "firstEventMs": 1725,
+          "firstTextMs": 5332,
+          "firstSourceMs": null,
+          "completeMs": 6407,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "Today you asked:\n\n1. To compare Neon and Supabase for your Node app with a USD 50 monthly budget.",
+          "inputTokens": 1085,
+          "outputTokens": 26,
+          "sources": [],
+          "stages": {}
+        }
+      ]
+    },
+    {
+      "origin": "https://threadline-eagpiog3q-iamsatyajit05s-projects.vercel.app",
+      "label": "candidate",
+      "generatedAt": "2026-12-06T18:17:50.013Z",
+      "scope": "Hosted API SSE timings from a developer machine. Conversation setup excluded; identical disposable fixtures; provider caches and load uncontrolled. Guest Auth identity remains after test-chat cleanup.",
+      "rows": [
+        {
+          "fixture": "stable",
+          "repetition": 0,
+          "firstEventMs": 1821,
+          "firstTextMs": 3236,
+          "firstSourceMs": null,
+          "completeMs": 4515,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "A database index is a data structure that improves the speed of data retrieval operations on a database table by providing quick access paths to the rows. It works like an index in a book, allowing the database engine to find records without scanning the entire table.",
+          "inputTokens": 908,
+          "outputTokens": 52,
+          "sources": [],
+          "stages": {
+            "authMs": 490,
+            "searches": [],
+            "reserveMs": 50,
+            "modelCalls": [
+              {
+                "responseMs": 2642.323693000002,
+                "inputTokens": 908,
+                "outputTokens": 52,
+                "firstOutputMs": 1397.846673
+              }
+            ],
+            "planningMs": 0,
+            "recentHistoryMs": 60,
+            "historyRetrievalMs": 1,
+            "historicalEvidenceMs": 0
+          }
+        },
+        {
+          "fixture": "documentation",
+          "repetition": 0,
+          "firstEventMs": 1747,
+          "firstTextMs": 4085,
+          "firstSourceMs": 3473,
+          "completeMs": 5385,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The Node.js event loop allows non-blocking I/O by offloading operations to the system kernel, which handles them in the background. The event loop cycles through phases (timers, pending callbacks, idle/prepare, poll, check, close callbacks), executing callbacks in FIFO order. When an operation completes, its callback is queued for the poll phase to run. This mechanism enables Node.js to handle multiple operations despite running JavaScript on a single thread. The event loop moves sequentially through phases, executing queued callbacks until exhausted, then continues the cycle [1]. \n\nSource: Node.js official docs [1].",
+          "inputTokens": 3552,
+          "outputTokens": 150,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick"
+            },
+            {
+              "citation": 2,
+              "url": "https://nodesource.com/blog/understanding-the-nodejs-event-loop"
+            },
+            {
+              "citation": 3,
+              "url": "https://nodejs.org/learn/asynchronous-work/understanding-processnexttick"
+            },
+            {
+              "citation": 4,
+              "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop"
+            }
+          ],
+          "stages": {
+            "authMs": 611,
+            "searches": [
+              {
+                "mode": "cached",
+                "saveMs": 34,
+                "status": "complete",
+                "results": 4,
+                "searchMs": 343
+              }
+            ],
+            "reserveMs": 110,
+            "modelCalls": [
+              {
+                "responseMs": 1364.975477,
+                "inputTokens": 916,
+                "outputTokens": 26,
+                "firstOutputMs": 1065.8749929999994
+              },
+              {
+                "responseMs": 1871.415089,
+                "inputTokens": 2636,
+                "outputTokens": 124,
+                "firstOutputMs": 617.4165239999984
+              }
+            ],
+            "planningMs": 1,
+            "recentHistoryMs": 60,
+            "historyRetrievalMs": 0,
+            "historicalEvidenceMs": 0
+          }
+        },
+        {
+          "fixture": "fresh-pricing",
+          "repetition": 0,
+          "firstEventMs": 1269,
+          "firstTextMs": 6459,
+          "firstSourceMs": 5652,
+          "completeMs": 7216,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The current starting monthly price of Supabase Pro is $25 USD per month, billed monthly. This includes one project running on Micro compute with 8 GB disk size and $10/month compute credits. Additional projects start from $10/month each. The plan is designed for production applications with scaling power [1][2][3].",
+          "inputTokens": 3315,
+          "outputTokens": 95,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://supabase.com/pricing"
+            },
+            {
+              "citation": 2,
+              "url": "https://supabase.com/kb/faqs/platform/database-only-cost"
+            },
+            {
+              "citation": 3,
+              "url": "https://github.com/supabase/supabase/blob/master/packages/shared-data/plans.ts"
+            },
+            {
+              "citation": 4,
+              "url": "https://aws.amazon.com/marketplace/pp/prodview-zjciuce2qsb3q"
+            }
+          ],
+          "stages": {
+            "authMs": 201,
+            "searches": [
+              {
+                "mode": "fresh",
+                "saveMs": 79,
+                "status": "complete",
+                "results": 4,
+                "searchMs": 2868
+              }
+            ],
+            "reserveMs": 110,
+            "modelCalls": [
+              {
+                "responseMs": 1303.314406999998,
+                "inputTokens": 927,
+                "outputTokens": 28,
+                "firstOutputMs": 1013.0816399999967
+              },
+              {
+                "responseMs": 1594.0991700000013,
+                "inputTokens": 2388,
+                "outputTokens": 67,
+                "firstOutputMs": 914.3401430000013
+              }
+            ],
+            "planningMs": 1,
+            "recentHistoryMs": 123,
+            "historyRetrievalMs": 0,
+            "historicalEvidenceMs": 0
+          }
+        },
+        {
+          "fixture": "dated-recall",
+          "repetition": 0,
+          "firstEventMs": 1437,
+          "firstTextMs": 3461,
+          "firstSourceMs": null,
+          "completeMs": 3796,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "Today, you asked:\n\n1. For this synthetic fixture, compare Neon and Supabase for my Node app with a USD 50 monthly budget.",
+          "inputTokens": 1122,
+          "outputTokens": 31,
+          "sources": [],
+          "stages": {
+            "authMs": 387,
+            "searches": [],
+            "reserveMs": 54,
+            "modelCalls": [
+              {
+                "responseMs": 1025.644894000001,
+                "inputTokens": 1122,
+                "outputTokens": 31,
+                "firstOutputMs": 738.1519880000014
+              }
+            ],
+            "planningMs": 1272,
+            "recentHistoryMs": 84,
+            "historyRetrievalMs": 41,
+            "historicalEvidenceMs": 0
+          }
+        },
+        {
+          "fixture": "stable",
+          "repetition": 1,
+          "firstEventMs": 1247,
+          "firstTextMs": 2204,
+          "firstSourceMs": null,
+          "completeMs": 2746,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "A database index is a data structure that improves the speed of data retrieval operations on a database table by providing quick access to rows. It works like an index in a book, allowing the database engine to find data without scanning the entire table.",
+          "inputTokens": 908,
+          "outputTokens": 50,
+          "sources": [],
+          "stages": {
+            "authMs": 221,
+            "searches": [],
+            "reserveMs": 94,
+            "modelCalls": [
+              {
+                "responseMs": 1444.9428230000012,
+                "inputTokens": 908,
+                "outputTokens": 50,
+                "firstOutputMs": 945.9565689999981
+              }
+            ],
+            "planningMs": 1,
+            "recentHistoryMs": 66,
+            "historyRetrievalMs": 0,
+            "historicalEvidenceMs": 0
+          }
+        },
+        {
+          "fixture": "documentation",
+          "repetition": 1,
+          "firstEventMs": 1484,
+          "firstTextMs": 6809,
+          "firstSourceMs": 3051,
+          "completeMs": 8200,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The Node.js event loop enables non-blocking I/O on a single JavaScript thread by offloading operations to the system kernel, which handles them in the background. The event loop cycles through phases (timers, pending callbacks, poll, check, close callbacks), processing queued callbacks in each. When I/O operations complete, their callbacks are queued for execution. The event loop runs callbacks until queues are empty or limits are reached, then moves to the next phase, ensuring asynchronous operations progress efficiently without blocking the main thread [1]. \n\nSource: Node.js official documentation on the event loop [1].",
+          "inputTokens": 3552,
+          "outputTokens": 147,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick"
+            },
+            {
+              "citation": 2,
+              "url": "https://nodesource.com/blog/understanding-the-nodejs-event-loop"
+            },
+            {
+              "citation": 3,
+              "url": "https://nodejs.org/learn/asynchronous-work/understanding-processnexttick"
+            },
+            {
+              "citation": 4,
+              "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop"
+            }
+          ],
+          "stages": {
+            "authMs": 399,
+            "searches": [
+              {
+                "mode": "cached",
+                "saveMs": 77,
+                "status": "complete",
+                "results": 4,
+                "searchMs": 369
+              }
+            ],
+            "reserveMs": 77,
+            "modelCalls": [
+              {
+                "responseMs": 1144.4580699999988,
+                "inputTokens": 916,
+                "outputTokens": 26,
+                "firstOutputMs": 860.3906969999989
+              },
+              {
+                "responseMs": 5069.9757819999995,
+                "inputTokens": 2636,
+                "outputTokens": 121,
+                "firstOutputMs": 3750.251058
+              }
+            ],
+            "planningMs": 1,
+            "recentHistoryMs": 101,
+            "historyRetrievalMs": 0,
+            "historicalEvidenceMs": 0
+          }
+        },
+        {
+          "fixture": "fresh-pricing",
+          "repetition": 1,
+          "firstEventMs": 1076,
+          "firstTextMs": 5119,
+          "firstSourceMs": 4303,
+          "completeMs": 5811,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The current starting price for Supabase Pro is $25 per month, billed monthly. This includes 8 GB disk size per project and $10/month in compute credits covering one project on Micro compute. Additional projects incur separate compute costs. The currency is USD [1][2].",
+          "inputTokens": 4043,
+          "outputTokens": 80,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://supabase.com/pricing"
+            },
+            {
+              "citation": 2,
+              "url": "https://supabase.com/kb/faqs/platform/database-only-cost"
+            },
+            {
+              "citation": 3,
+              "url": "https://aws.amazon.com/marketplace/pp/prodview-zjciuce2qsb3q"
+            },
+            {
+              "citation": 4,
+              "url": "https://supabase.com/docs/guides/platform/billing-on-supabase"
+            }
+          ],
+          "stages": {
+            "authMs": 117,
+            "searches": [
+              {
+                "mode": "fresh",
+                "saveMs": 51,
+                "status": "complete",
+                "results": 4,
+                "searchMs": 2021
+              }
+            ],
+            "reserveMs": 71,
+            "modelCalls": [
+              {
+                "responseMs": 1088.1453030000002,
+                "inputTokens": 927,
+                "outputTokens": 23,
+                "firstOutputMs": 942.1090790000007
+              },
+              {
+                "responseMs": 1507.3248139999996,
+                "inputTokens": 3116,
+                "outputTokens": 57,
+                "firstOutputMs": 768.9514149999995
+              }
+            ],
+            "planningMs": 0,
+            "recentHistoryMs": 79,
+            "historyRetrievalMs": 0,
+            "historicalEvidenceMs": 0
+          }
+        },
+        {
+          "fixture": "dated-recall",
+          "repetition": 1,
+          "firstEventMs": 1269,
+          "firstTextMs": 3440,
+          "firstSourceMs": null,
+          "completeMs": 3845,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "Today, you asked:\n\n- For this synthetic fixture, compare Neon and Supabase for my Node app with a USD 50 monthly budget.",
+          "inputTokens": 1121,
+          "outputTokens": 30,
+          "sources": [],
+          "stages": {
+            "authMs": 478,
+            "searches": [],
+            "reserveMs": 64,
+            "modelCalls": [
+              {
+                "responseMs": 1043.7295219999996,
+                "inputTokens": 1121,
+                "outputTokens": 30,
+                "firstOutputMs": 685.240221
+              }
+            ],
+            "planningMs": 1420,
+            "recentHistoryMs": 97,
+            "historyRetrievalMs": 56,
+            "historicalEvidenceMs": 0
+          }
+        }
+      ]
+    },
+    {
+      "origin": "https://threadline-5i71flf2r-iamsatyajit05s-projects.vercel.app",
+      "label": "baseline-control",
+      "generatedAt": "2026-12-06T19:09:38.941Z",
+      "scope": "Hosted API SSE timings from a developer machine. Conversation setup excluded; identical disposable fixtures; provider caches and load uncontrolled. Guest Auth identity remains after test-chat cleanup.",
+      "rows": [
+        {
+          "fixture": "documentation",
+          "repetition": 0,
+          "firstEventMs": 2862,
+          "firstTextMs": 8414,
+          "firstSourceMs": 7716,
+          "completeMs": 10159,
+          "checks": {
+            "complete": true,
+            "nonempty": true,
+            "validCitations": true,
+            "sourcesWhenRequested": true,
+            "recall": true,
+            "noUnnecessarySearch": true
+          },
+          "answer": "The Node.js event loop enables non-blocking I/O using a single JavaScript thread by offloading operations to the system kernel, which handles them in the background. The event loop executes in phases\u2014timers, pending callbacks, poll, check, and close callbacks\u2014each running its callback queue before moving to the next. It retrieves I/O events and executes related callbacks, with timers running after the poll phase. `process.nextTick()` callbacks run immediately after the current operation, before continuing the event loop. This orchestrates asynchronous operations efficiently without blocking [1].\n\nSource: Official Node.js docs on event loop [1].",
+          "inputTokens": 7668,
+          "outputTokens": 156,
+          "sources": [
+            {
+              "citation": 1,
+              "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick"
+            },
+            {
+              "citation": 2,
+              "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop"
+            },
+            {
+              "citation": 3,
+              "url": "https://nodejs.org/learn/asynchronous-work/understanding-processnexttick"
+            },
+            {
+              "citation": 4,
+              "url": "https://nodejs.org/en/about"
+            }
+          ],
+          "stages": {}
+        }
+      ]
+    }
+  ]
+}

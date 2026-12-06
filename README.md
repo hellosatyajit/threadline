@@ -4,7 +4,7 @@
 
 **Search the web. Keep the thread.**
 
-[Deployment](https://threadline-two-eta.vercel.app) — hosted services are configured; see `VERIFICATION.md` for current acceptance checks. Vercel may require sign-in.
+[Deployment](https://threadline-two-eta.vercel.app) — live chat is configured; see `VERIFICATION.md` for executed checks and remaining gaps.
 
 A TypeScript chat agent that uses Exa search, remembers original conversations in Supabase, and shows which earlier messages and source passages support an answer. Built for questions like “What did I ask on 3 November?” and “Has pricing changed since our last discussion?”
 
@@ -93,6 +93,23 @@ See `VERIFICATION.md` for the checks actually run during development and remaini
 5. Verify a real search, citations, a reload, a second thread recalling the first, stop/disconnect, and isolation in a second browser session. Run paid evals and review their rubrics before submission.
 
 The database enforces **6 requests/minute and 30/day per user, plus 300/day across the app**. These are rolling windows, enforced before paid model calls. Each answer has up to six Exa queries, three answering steps, and 3,000 output tokens per step; historical routing adds one small model call. Public guest sign-up still needs appropriate Supabase abuse controls and provider spending limits. Anonymous sign-up creates new identities; the app-wide limit caps that exposure.
+
+### Latency and reproducible comparison
+
+[Measured before/after results](docs/PERFORMANCE.md): 21–34% less time to first text in a small same-model hosted comparison.
+
+`vercel.json` places functions in Sydney, alongside this project's Supabase database. Change this region if your database is elsewhere. The Node route records authentication, reservation, history planning/retrieval, individual search and evidence-write timings, model-call timings, and first answer text. Final-save duration is logged after persistence. Client Performance entries `threadline.first-text` and `threadline.complete` include conversation creation and network time.
+
+The single `web_search` tool uses cached Exa Lite highlights for ordinary research, and fresh Auto retrieval for current prices, availability, news and revalidation. Fresh crawling has a five-second budget; cached fallback is explicitly disclosed to the model. Saved evidence contains the exact excerpt passed to the model plus bounded additional context. Sources appear after each query's evidence is saved. Simple questions normally get one tool round; comparisons, revalidation and search recovery can use a second, with the six-query cap unchanged.
+
+To compare two immutable deployments with real model/search calls:
+
+```sh
+npm run benchmark:live -- https://baseline-deployment.vercel.app baseline 2
+npm run benchmark:live -- https://candidate-deployment.vercel.app candidate 2
+```
+
+The benchmark creates a guest identity and disposable conversations in the configured Supabase project. It checks persisted answers, citations and dated recall, removes its conversations, and leaves the guest Auth identity. Reports go to ignored `eval/results/performance-<label>.json`. Cases are spaced by a minute for low provider quotas. Use a protected deployment's `VERCEL_AUTOMATION_BYPASS_SECRET` only in your ignored environment when needed. Reports contain synthetic test answers and public source passages; never substitute private prompts when publishing results. Compare client timings between versions: earlier versions started their internal timer after reservation. Small samples do not establish p95 latency or causality for each individual optimization.
 
 ## Project map
 

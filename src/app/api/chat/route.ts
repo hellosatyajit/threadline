@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { authenticatedDb, isConfigured } from '@/lib/supabase/server';
 import { chatModel } from '@/lib/server/model';
 import { planHistory, recentHistory, retrieveHistory } from '@/lib/server/history';
-import { createSearch } from '@/lib/server/search';
+import { createSearch, type SearchTiming } from '@/lib/server/search';
 import { answerInstructions } from '@/lib/server/prompt';
 import { validTimezone } from '@/lib/time';
 import { buildHistoryContext, unsupportedCitations } from '@/lib/evidence';
@@ -23,6 +23,8 @@ const bodySchema = z
   .strict();
 
 export async function POST(request: Request) {
+  const started = Date.now();
+  const metrics: Record<string, unknown> = {};
   if (!isConfigured() || process.env.NEXT_PUBLIC_DEMO_MODE === 'true')
     return Response.json(
       { error: 'Live chat is not configured. See README.md for setup.' },
@@ -64,17 +66,32 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(json);
   if (!parsed.success)
     return Response.json({ error: 'Invalid message, identifiers, or timezone.' }, { status: 400 });
+  const authStart = Date.now();
   const session = await authenticatedDb();
+  metrics.authMs = Date.now() - authStart;
   if (!session)
     return Response.json({ error: 'Your session expired. Please reconnect.' }, { status: 401 });
   const { db, user } = session;
   const input = parsed.data;
+  const recentStart = Date.now();
+  // Read only after authentication, in parallel with reservation; handle failures in the finalizer.
+  const recentPromise = recentHistory(db, input.conversationId, input.messageId)
+    .then(
+      (data) => ({ data, error: null }),
+      (error: unknown) => ({ data: [], error }),
+    )
+    .then((result) => {
+      metrics.recentHistoryMs = Date.now() - recentStart;
+      return result;
+    });
+  const reserveStart = Date.now();
   const { error: claimError } = await db.rpc('reserve_turn', {
     p_conversation: input.conversationId,
     p_user_message: input.messageId,
     p_assistant: input.assistantId,
     p_text: input.text,
   });
+  metrics.reserveMs = Date.now() - reserveStart;
   if (claimError) {
     const code =
       claimError.code === 'P0001'
@@ -95,7 +112,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const started = Date.now();
   const now = new Date();
   const abort = new AbortController();
   const signal = AbortSignal.any([request.signal, abort.signal, AbortSignal.timeout(105000)]);
@@ -118,29 +134,47 @@ export async function POST(request: Request) {
         let status: ChatMessage['status'] = 'failed';
         let memory: MemoryItem[] = [];
         const sources: Source[] = [];
-        const metrics: Record<string, unknown> = {};
+        const searchTimings: SearchTiming[] = [];
+        const recovery = { needed: false };
+        const modelCalls: {
+          responseMs: number;
+          firstOutputMs?: number;
+          inputTokens?: number;
+          outputTokens?: number;
+        }[] = [];
+        metrics.searches = searchTimings;
+        metrics.modelCalls = modelCalls;
         try {
           emit({ type: 'status', text: 'Finding the right context…' });
-          const recent = await recentHistory(db, input.conversationId, input.messageId);
+          const loaded = await recentPromise;
+          if (loaded.error) throw loaded.error;
+          const recent = loaded.data;
+          const planningStart = Date.now();
           const plan = await planHistory(input.text, recent, now, input.timezone, signal);
+          metrics.planningMs = Date.now() - planningStart;
+          const retrievalStart = Date.now();
           const history = await retrieveHistory(db, plan, input.timezone, input.messageId);
+          metrics.historyRetrievalMs = Date.now() - retrievalStart;
           memory = history.items;
           const historyIds = new Set(memory.map((item) => item.id));
           const recentContext = buildHistoryContext(
             recent.filter((item) => !historyIds.has(item.id)),
             22000,
           );
-          const { data: historicalEvidence, error } = memory.length
-            ? await db
-                .from('evidence')
-                .select('message_id, title, url, excerpt, retrieved_at, published_at')
-                .in(
-                  'message_id',
-                  memory.map((item) => item.id),
-                )
-                .limit(24)
-            : { data: [], error: null };
+          const evidenceStart = Date.now();
+          const { data: historicalEvidence, error } =
+            memory.length && plan.intent === 'revalidate'
+              ? await db
+                  .from('evidence')
+                  .select('message_id, title, url, excerpt, retrieved_at, published_at')
+                  .in(
+                    'message_id',
+                    memory.map((item) => item.id),
+                  )
+                  .limit(24)
+              : { data: [], error: null };
           if (error) throw new Error('Could not retrieve historical evidence.');
+          metrics.historicalEvidenceMs = Date.now() - evidenceStart;
           emit({ type: 'memory', items: memory, truncated: history.truncated });
           const webSearch = createSearch({
             db,
@@ -149,6 +183,11 @@ export async function POST(request: Request) {
             sources,
             signal,
             emit,
+            timings: searchTimings,
+            recovery,
+            requireFresh:
+              plan.intent === 'revalidate' ||
+              /\b(pric(?:e|es|ing)|cost|availability|latest|news)\b/i.test(input.text),
           });
           metrics.historyIntent = plan.intent;
           metrics.historyIds = memory.map((item) => item.id);
@@ -177,15 +216,32 @@ export async function POST(request: Request) {
             ],
             tools: { web_search: webSearch },
             stopWhen: isStepCount(3),
-            prepareStep: ({ stepNumber }) =>
-              stepNumber >= 2 ? { toolChoice: 'none' as const } : {},
+            prepareStep: ({ stepNumber }) => {
+              const needsCoverage =
+                plan.intent === 'revalidate' ||
+                /\b(compare|comparison|versus|vs|shortlist)\b/i.test(input.text);
+              return stepNumber >= 2 || (stepNumber >= 1 && !needsCoverage && !recovery.needed)
+                ? { toolChoice: 'none' as const }
+                : {};
+            },
+            onLanguageModelCallEnd: ({ performance, usage }) => {
+              modelCalls.push({
+                responseMs: performance.responseTimeMs,
+                firstOutputMs: performance.timeToFirstOutputMs,
+                inputTokens: usage.inputTokens,
+                outputTokens: usage.outputTokens,
+              });
+            },
             maxOutputTokens: 3000,
             maxRetries: 1,
             abortSignal: signal,
           });
           for await (const part of result.fullStream) {
             if (part.type === 'text-delta') {
-              if (!metrics.firstTextMs) metrics.firstTextMs = Date.now() - started;
+              if (!metrics.firstTextMs && part.text.trim()) {
+                metrics.firstTextMs = Date.now() - started;
+                emit({ type: 'status', text: 'Writing an answer…' });
+              }
               text += part.text;
               emit({ type: 'delta', text: part.text });
             } else if (part.type === 'error') throw part.error;
@@ -221,6 +277,7 @@ export async function POST(request: Request) {
         } finally {
           metrics.elapsedMs = Date.now() - started;
           metrics.sourceCount = sources.length;
+          const saveStart = Date.now();
           const { error } = await db.rpc('finish_turn', {
             p_message: input.assistantId,
             p_text: text,
@@ -228,6 +285,7 @@ export async function POST(request: Request) {
             p_memory: memory,
             p_metrics: metrics,
           });
+          metrics.finalSaveMs = Date.now() - saveStart;
           if (error)
             emit({
               type: 'error',

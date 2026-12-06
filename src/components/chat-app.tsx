@@ -171,6 +171,9 @@ export function ChatApp({ demo }: { demo: boolean }) {
       return;
     }
     setBusy(true);
+    const submittedAt = performance.now();
+    performance.clearMeasures('threadline.first-text');
+    performance.clearMeasures('threadline.complete');
     setError('');
     setInput('');
     nearBottom.current = true;
@@ -181,6 +184,33 @@ export function ChatApp({ demo }: { demo: boolean }) {
     const assistantId = crypto.randomUUID();
     let id = activeId;
     let next: ChatMessage[] = [];
+    const now = new Date().toISOString();
+    next = [
+      ...messages,
+      {
+        id: messageId,
+        role: 'user',
+        text: trimmed,
+        createdAt: now,
+        status: 'complete',
+        sources: [],
+        memory: [],
+      },
+      {
+        id: assistantId,
+        role: 'assistant',
+        text: '',
+        createdAt: now,
+        status: 'pending',
+        sources: [],
+        memory: [],
+      },
+    ];
+    setMessages(next);
+    const updateAnswer = (update: Partial<ChatMessage>) => {
+      next = next.map((m) => (m.id === assistantId ? { ...m, ...update } : m));
+      setMessages(next);
+    };
     try {
       if (!id) {
         const conversation = demo
@@ -195,33 +225,7 @@ export function ChatApp({ demo }: { demo: boolean }) {
         setActiveId(id);
         if (!demo) window.history.replaceState(null, '', `/?chat=${id}`);
       }
-      const now = new Date().toISOString();
-      next = [
-        ...messages,
-        {
-          id: messageId,
-          role: 'user',
-          text: trimmed,
-          createdAt: now,
-          status: 'complete',
-          sources: [],
-          memory: [],
-        },
-        {
-          id: assistantId,
-          role: 'assistant',
-          text: '',
-          createdAt: now,
-          status: 'pending',
-          sources: [],
-          memory: [],
-        },
-      ];
-      setMessages(next);
-      const updateAnswer = (update: Partial<ChatMessage>) => {
-        next = next.map((m) => (m.id === assistantId ? { ...m, ...update } : m));
-        setMessages(next);
-      };
+      if (controller.signal.aborted) throw new DOMException('Stopped', 'AbortError');
       if (demo) {
         const recorded = recordedAnswer(trimmed);
         updateAnswer({ ...recorded, text: '', status: 'pending' });
@@ -254,8 +258,16 @@ export function ChatApp({ demo }: { demo: boolean }) {
         }
         if (!response.body) throw new Error('Streaming is unavailable. Please try again.');
         let answerText = '';
+        let firstTextSeen = false;
         await readEventStream(response.body, (event) => {
           if (event.type === 'delta') {
+            if (!firstTextSeen && event.text.trim()) {
+              performance.measure('threadline.first-text', {
+                start: submittedAt,
+                end: performance.now(),
+              });
+              firstTextSeen = true;
+            }
             answerText += event.text;
             updateAnswer({ text: answerText });
           }
@@ -263,7 +275,13 @@ export function ChatApp({ demo }: { demo: boolean }) {
           if (event.type === 'memory') updateAnswer({ memory: event.items });
           if (event.type === 'status') setStatus(event.text);
           if (event.type === 'error') setError(event.text);
-          if (event.type === 'done') updateAnswer({ status: event.status });
+          if (event.type === 'done') {
+            performance.measure('threadline.complete', {
+              start: submittedAt,
+              end: performance.now(),
+            });
+            updateAnswer({ status: event.status });
+          }
         });
       }
     } catch (e) {

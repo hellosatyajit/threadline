@@ -2,20 +2,20 @@
 
 Status on **6 December 2026**. This file distinguishes executed checks from planned checks; a runnable demo is not proof that paid providers or deployment work.
 
-| Check                        | Evidence / status                                                                                                                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Install                      | `npm install` completed; lockfile committed                                                                                                                                                                        |
-| Production build             | `npm run build` passed on Node 26.7.0                                                                                                                                                                              |
-| TypeScript                   | `npm run typecheck` passed                                                                                                                                                                                         |
-| Unit/database tests          | `npm test`: 28 tests passed                                                                                                                                                                                        |
-| Real local Supabase          | `npm run test:integration` passed against Auth + PostgREST + Postgres 17                                                                                                                                           |
-| Synthetic fixtures           | `npm run eval` validated 14 scenarios; this is not an accuracy score                                                                                                                                               |
-| Desktop/mobile browser suite | Written but not run: browser access to the local preview was denied                                                                                                                                                |
-| Visual inspection            | Pending browser access; no screenshot or accessibility pass claimed                                                                                                                                                |
-| Actual model + Exa           | Live Exa search passed; a real Gateway generation with the funded API key succeeded. Combined authenticated chat remains pending                                                                                   |
-| Paid model evaluation        | Initial run encountered a 5-request/minute Gateway route limit. Paced rerun in progress; missing citations now trigger review. No aggregate accuracy score claimed                                                 |
-| Hosted Supabase              | New Threadline project is healthy; schema applied, exact auth callbacks configured, and unauthenticated reads rejected on all three chat tables. Guest sign-in approval pending                                    |
-| Vercel deployment            | READY in iamsatyajit05s-projects at https://threadline-two-eta.vercel.app with live service environment values; deployed API validation returned HTTP 400 as expected. Vercel Authentication still protects access |
+| Check                        | Evidence / status                                                                                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install                      | `npm install` completed; lockfile committed                                                                                                                                                                                  |
+| Production build             | `npm run build` passed on Node 26.7.0                                                                                                                                                                                        |
+| TypeScript                   | `npm run typecheck` passed                                                                                                                                                                                                   |
+| Unit/database tests          | `npm test`: 36 tests passed                                                                                                                                                                                                  |
+| Real local Supabase          | `npm run test:integration` passed against Auth + PostgREST + Postgres 17                                                                                                                                                     |
+| Synthetic fixtures           | `npm run eval` validated 14 scenarios; this is not an accuracy score                                                                                                                                                         |
+| Desktop/mobile browser suite | Written but not run: browser access to the local preview was denied                                                                                                                                                          |
+| Visual inspection            | Pending browser access; no screenshot or accessibility pass claimed                                                                                                                                                          |
+| Actual model + Exa           | Real authenticated hosted chat with Exa + Gateway passed on both baseline and optimized deployments; 16 comparison requests plus one reverse-order control                                                                   |
+| Paid model evaluation        | Paced 14-case runs completed: GPT-4.1 mini 12 automatic passes / 2 reviews; Gemini 2.5 Flash Lite 4 passes / 8 reviews / 2 errors. See docs/PERFORMANCE.md for scope and quality limits                                      |
+| Hosted Supabase              | Hosted guest Auth, reservation, persistence, cross-thread exact-date recall and cross-user isolation passed; unauthenticated reads rejected on all three chat tables                                                         |
+| Vercel deployment            | Optimized immutable preview READY in syd1; public production alias https://threadline-two-eta.vercel.app accepts API requests without Vercel sign-in. Immutable deployment URLs require a protection bypass for benchmarking |
 
 The public source repository is [hellosatyajit/threadline](https://github.com/hellosatyajit/threadline). Its [Checks workflow](https://github.com/hellosatyajit/threadline/actions/workflows/checks.yml) installs from the lockfile, checks TypeScript, runs unit tests and fixture validation, and builds on Node 22.
 
@@ -26,10 +26,14 @@ Disposable accounts exercised real Supabase anonymous sign-in, an atomic reserva
 ## Remaining acceptance checks
 
 1. Review desktop and narrow-screen layouts; run the browser suite and inspect its screenshots. Check keyboard and screen-reader behavior, not just CSS bounds.
-2. Complete the paced paid evaluation and review its semantic rubrics. Run a real current-facts question through the authenticated deployed API and inspect every cited passage. The current Gateway route enforces five model requests per minute, below the app's own request limit.
-3. Verify returning-user email sign-in and guest-to-email linking against the target Supabase configuration. Check user isolation again on the hosted project.
-4. Enable guest sign-in after approval and verify hosted streaming, stop/disconnect, reload persistence, cross-thread recall, provider failure, and rate-limit behavior. The schema and service environment are already configured.
-5. Confirm the public repository is accessible, CI passes, and `DESIGN.md` is present before submitting.
+2. Expand semantic review beyond the narrow performance fixtures. Address the remaining GPT-4.1 mini temporal/correction cases; automatic checks do not prove answer correctness. The observed Gateway route quota is five model requests per minute.
+3. Verify returning-user email sign-in and guest-to-email linking against the target Supabase configuration. Hosted API user isolation already passed.
+4. Verify browser stop/disconnect and reload behavior, and hosted provider failure/rate-limit recovery. Hosted streaming, saved-answer equality, guest sign-in and cross-thread recall already passed at API level.
+5. Confirm CI on the final submission commit and record the one-minute explanation video. `DESIGN.md` is present in the public repository.
+
+## Performance evidence
+
+See [the performance report](docs/PERFORMANCE.md) and [individual measurements](docs/performance-results.json). The same-model hosted comparison showed 21–34% lower median first-text time and 23–41% lower completion time. Two samples per question/version do not establish p95 latency or isolate each optimization. Conversations were cleaned up; benchmark guest Auth identities remain. Browser rendering was not measured.
 
 ## Practical limits
 

@@ -1,4 +1,5 @@
 import { generateText, Output } from 'ai';
+import { Temporal } from '@js-temporal/polyfill';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { chatModel } from './model';
@@ -24,6 +25,31 @@ export const historyPlanSchema = z.object({
 });
 export type HistoryPlan = z.infer<typeof historyPlanSchema>;
 
+export function exactDateRecall(text: string, now: Date, timezone: string): HistoryPlan | null {
+  const match = text
+    .trim()
+    .match(/^what did i ask(?: you)? (today|yesterday|on \d{4}-\d{2}-\d{2})[?.!]*$/i);
+  if (!match) return null;
+  try {
+    const day = match[1].toLowerCase();
+    const today = Temporal.PlainDate.from(localDay(now, timezone));
+    const start =
+      day === 'today'
+        ? today
+        : day === 'yesterday'
+          ? today.subtract({ days: 1 })
+          : Temporal.PlainDate.from(day.slice(3));
+    return {
+      intent: 'recall',
+      query: '',
+      startDate: start.toString(),
+      endDate: start.add({ days: 1 }).toString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function needsHistoryPlan(text: string) {
   // shortcut: English lexical routing can miss paraphrases; expand only from measured recall failures.
   return /\b(ask(?:ed)?|earlier|previous(?:ly)?|remember|recall|shortlist|last|yesterday|ago|since|still|those|them|discussed|talked|recommendation|you (said|recommended)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|on \d|my (project|budget|team|preferences))\b/i.test(
@@ -38,6 +64,8 @@ export async function planHistory(
   timezone: string,
   signal: AbortSignal,
 ): Promise<HistoryPlan> {
+  const exact = exactDateRecall(text, now, timezone);
+  if (exact) return exact;
   if (!needsHistoryPlan(text)) return { intent: 'chat', query: '', startDate: null, endDate: null };
   const result = await generateText({
     model: chatModel(),

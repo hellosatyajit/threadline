@@ -15,7 +15,8 @@
     "test:integration": "tsx tests/integration/supabase.ts",
     "format": "prettier --write src tests eval *.ts *.json *.md docs .github",
     "eval": "tsx eval/run.ts",
-    "eval:live": "tsx --env-file=.env.local eval/live.ts"
+    "eval:live": "tsx --env-file=.env.local eval/live.ts",
+    "benchmark:live": "tsx --env-file=.env.local eval/performance.ts"
   },
   "engines": {
     "node": ">=22.13.0"
