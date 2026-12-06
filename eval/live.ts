@@ -2,14 +2,14 @@ import { generateText, tool, isStepCount } from 'ai';
 import { z } from 'zod';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { cases, clock, timezone } from './cases';
-import { chatModel } from '../src/lib/server/model';
+import { chatModel, hasModelAuth, DEFAULT_MODEL } from '../src/lib/server/model';
 import { planHistory } from '../src/lib/server/history';
 import { answerInstructions } from '../src/lib/server/prompt';
 import { unsupportedCitations } from '../src/lib/evidence';
 
-if (!process.env.OPENAI_API_KEY)
+if (!hasModelAuth())
   throw new Error(
-    'Set OPENAI_API_KEY in .env.local. This evaluation uses paid model calls, but no Exa calls.',
+    'Configure AI Gateway authentication in .env.local (API key or Vercel OIDC). This evaluation uses paid model calls, but no Exa calls.',
   );
 const report = [];
 for (const fixture of cases) {
@@ -88,7 +88,7 @@ await writeFile(
   'eval/results/latest.json',
   JSON.stringify(
     {
-      model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+      model: process.env.AI_GATEWAY_MODEL || DEFAULT_MODEL,
       generatedAt: new Date().toISOString(),
       scope:
         'Model routing and answer generation with oracle history and recorded web evidence. Not an end-to-end retrieval benchmark. Semantic citation support requires manual rubric review.',

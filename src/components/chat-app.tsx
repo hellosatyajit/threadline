@@ -692,14 +692,17 @@ export function ChatApp({ demo }: { demo: boolean }) {
               <ThreadMark />
             </span>
             <p>
-              The demo uses recorded, synthetic examples. Live mode connects your own model, Exa
+              The demo uses recorded, synthetic examples. Live mode connects Vercel AI Gateway, Exa
               search, and Supabase history.
             </p>
             <ol>
               <li>
                 Copy <code>.env.example</code> to <code>.env.local</code> in the project.
               </li>
-              <li>Add your model API key, Exa key, Supabase URL, and publishable key.</li>
+              <li>
+                Add your Exa key, Supabase URL, and publishable key. For local model access, use a
+                gateway key or Vercel OIDC token.
+              </li>
               <li>Apply the SQL migration and enable anonymous sign-ins in Supabase.</li>
               <li>
                 Restart with <code>npm run dev</code>.

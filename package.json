@@ -21,7 +21,6 @@
     "node": ">=22.13.0"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.130",
     "@js-temporal/polyfill": "0.5.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",

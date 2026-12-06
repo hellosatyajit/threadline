@@ -4,6 +4,8 @@
 
 **Search the web. Keep the thread.**
 
+[Deployed demo](https://threadline-two-eta.vercel.app) — recorded examples until hosted database and AI Gateway activation are completed; Vercel may require sign-in.
+
 A TypeScript chat agent that uses Exa search, remembers original conversations in Supabase, and shows which earlier messages and source passages support an answer. Built for questions like “What did I ask on 3 November?” and “Has pricing changed since our last discussion?”
 
 The original interface takes inspiration from Scira and Perplexity: a focused composer, readable answers, a compact history sidebar, and inspectable citations. No source code or brand assets from those products are included.
@@ -24,18 +26,21 @@ Open **http://127.0.0.1:3000**. Without API configuration, you get a **recorded 
 1. Copy `.env.example` to `.env.local`.
 2. Add these settings:
 
-| Variable                               | Purpose                                                            |
-| -------------------------------------- | ------------------------------------------------------------------ |
-| `OPENAI_API_KEY`                       | Server-only model API credential                                   |
-| `OPENAI_MODEL`                         | Model ID; defaults to `gpt-4.1-mini`                               |
-| `OPENAI_BASE_URL`                      | Optional OpenAI-compatible **chat completions** endpoint           |
-| `EXA_API_KEY`                          | Server-only Exa search credential                                  |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL                                               |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key; a legacy anon key also works             |
-| `NEXT_PUBLIC_DEMO_MODE`                | Set `true` to force the recorded demo; leave `false` for live mode |
+| Variable                               | Purpose                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `AI_GATEWAY_MODEL`                     | Gateway model ID; defaults to `openai/gpt-4.1-mini`                     |
+| `AI_GATEWAY_API_KEY`                   | Optional local/server gateway key; unnecessary on Vercel with OIDC      |
+| `VERCEL_OIDC_TOKEN`                    | CLI-managed local token; never commit it or set a static copy on Vercel |
+| `EXA_API_KEY`                          | Server-only Exa search credential                                       |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL                                                    |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key; a legacy anon key also works                  |
+| `NEXT_PUBLIC_DEMO_MODE`                | Set `true` to force the recorded demo; leave `false` for live mode      |
 
 3. Create a Supabase project. Apply `supabase/migrations/20261206000000_initial.sql` once in the SQL editor, or link your project and run the Supabase CLI migrations. Enable **Authentication → Anonymous Sign-Ins**. Email sign-in is optional; configure its redirect allowlist with your app’s `/auth/callback` URL.
-4. Restart `npm run dev`. A guest session is created automatically. Each user can see only their own conversations, messages, and evidence.
+4. On Vercel, AI Gateway uses the project’s managed OIDC authentication automatically. Locally, run `npx vercel link` for this project to obtain a token, or configure `AI_GATEWAY_API_KEY`. Local OIDC tokens expire after 12 hours; refresh with `vercel env pull` into a separate ignored file and merge the token so local-only values are preserved. `vercel dev` can refresh tokens automatically.
+5. Restart `npm run dev`. A guest session is created automatically. Each user can see only their own conversations, messages, and evidence.
+
+If Gateway returns a 403 asking for a credit card to use free credits, complete workspace activation in the Vercel dashboard. The app does not add payment methods or purchase credits.
 
 Never use the Supabase service-role/secret key in the browser. The application does not require one. Never commit `.env.local` or put model/Exa credentials into `NEXT_PUBLIC_*` variables.
 
@@ -49,7 +54,7 @@ With Docker running:
 npx supabase@3.5.0 start
 ```
 
-The included config uses API port **54341**, database port **54342**, and local email inbox port **54344**. The CLI applies migrations on first start and reports local credentials. Use its local URL and publishable/anon key in `.env.local`. Model and Exa credentials are still required for live answers. `npx supabase@3.5.0 stop` stops this project’s containers without deleting its database.
+The included config uses API port **54341**, database port **54342**, and local email inbox port **54344**. The CLI applies migrations on first start and reports local credentials. Use its local URL and publishable/anon key in `.env.local`. AI Gateway authentication and Exa credentials are still required for live answers. `npx supabase@3.5.0 stop` stops this project’s containers without deleting its database.
 
 ## How to try the challenge
 
@@ -81,7 +86,7 @@ See `VERIFICATION.md` for the checks actually run during development and remaini
 ## Deploy to Vercel
 
 1. Import the repository as a Next.js project. Use Node 22+ and the project root containing `package.json`.
-2. Add the live environment values above in Vercel. Keep preview and production databases separate when testing destructive actions.
+2. Add the Exa and Supabase environment values above in Vercel. Gateway authentication uses the deployment’s OIDC token; do not upload a local `VERCEL_OIDC_TOKEN`. Keep preview and production databases separate when testing destructive actions.
 3. Apply the migration to the target Supabase database and enable anonymous sign-ins. Set the Auth Site URL and exact `/auth/callback` redirect URL to the deployed origin.
 4. Deploy. The `/api/chat` Node function streams and declares `maxDuration = 120`; the agent deadline is 105 seconds. Check that your Vercel plan supports this duration. No persistent filesystem, Redis, or worker service is required.
 5. Verify a real search, citations, a reload, a second thread recalling the first, stop/disconnect, and isolation in a second browser session. Run paid evals and review their rubrics before submission.

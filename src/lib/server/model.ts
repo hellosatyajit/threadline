@@ -1,9 +1,16 @@
-import { createOpenAI } from '@ai-sdk/openai';
+import { gateway } from 'ai';
+
+export const DEFAULT_MODEL = 'openai/gpt-4.1-mini';
+
+export function hasModelAuth() {
+  return Boolean(
+    process.env.AI_GATEWAY_API_KEY?.trim() ||
+    process.env.VERCEL_OIDC_TOKEN?.trim() ||
+    (process.env.VERCEL === '1' &&
+      ['production', 'preview'].includes(process.env.VERCEL_ENV || '')),
+  );
+}
 
 export function chatModel() {
-  const provider = createOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-    baseURL: process.env.OPENAI_BASE_URL || undefined,
-  });
-  return provider.chat(process.env.OPENAI_MODEL || 'gpt-4.1-mini');
+  return gateway(process.env.AI_GATEWAY_MODEL || DEFAULT_MODEL);
 }

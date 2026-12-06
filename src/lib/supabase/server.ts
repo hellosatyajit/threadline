@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { hasModelAuth } from '../server/model';
 
 export async function serverDb() {
   const store = await cookies();
@@ -21,7 +22,7 @@ export function isConfigured() {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
-    process.env.OPENAI_API_KEY &&
+    hasModelAuth() &&
     process.env.EXA_API_KEY,
   );
 }
