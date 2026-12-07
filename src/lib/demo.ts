@@ -64,17 +64,17 @@ function source(citation: number, title: string, url: string, excerpt: string): 
 
 export const demoPrompts = [
   {
-    label: 'Explore something new',
+    label: 'Evaluate a web-search agent',
     text: 'What should I look for in a web-search agent?',
     icon: 'search',
   },
   {
-    label: 'Pick up an earlier thread',
+    label: 'Recall a past question',
     text: 'What did I ask you on 3 November?',
     icon: 'history',
   },
   {
-    label: 'Find out what changed',
+    label: 'Check pricing changes',
     text: 'Has pricing changed for the CRMs we shortlisted on Monday?',
     icon: 'changes',
   },

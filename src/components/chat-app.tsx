@@ -4,19 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
-  BookOpen,
-  ChevronRight,
   CircleHelp,
-  Clock3,
   Globe2,
   History,
   Menu,
-  MessageSquare,
   Plus,
   Search,
   Settings2,
   ShieldCheck,
-  Sparkles,
   Square,
   Trash2,
   X,
@@ -322,9 +317,7 @@ export function ChatApp({ demo }: { demo: boolean }) {
       if (result.error) throw result.error;
       setAccountMessage('Check your email for a secure sign-in link.');
     } catch {
-      setAccountMessage(
-        'Could not send a link. Check the email address and Supabase email settings.',
-      );
+      setAccountMessage('Could not send a sign-in link. Check the email address and try again.');
     } finally {
       setAccountBusy(false);
     }
@@ -350,13 +343,11 @@ export function ChatApp({ demo }: { demo: boolean }) {
           <span className="brand-symbol">
             <ThreadMark />
           </span>
-          <span>
-            threadline<span className="brand-dot">.</span>
-          </span>
+          <span>Threadline</span>
         </button>
         <button className="new-thread" onClick={newThread} disabled={busy}>
           <Plus size={17} />
-          New thread<span className="new-arrow">↗</span>
+          New thread
         </button>
         <label className="history-search">
           <Search size={15} />
@@ -368,7 +359,7 @@ export function ChatApp({ demo }: { demo: boolean }) {
           />
         </label>
         <div className="sidebar-section-label">
-          {demo ? 'EXAMPLE THREADS' : 'YOUR THREADS'}
+          {demo ? 'Example threads' : 'Threads'}
           <span>{conversations.length}</span>
         </div>
         <nav className="conversation-list">
@@ -382,7 +373,6 @@ export function ChatApp({ demo }: { demo: boolean }) {
                   onClick={() => void openThread(c.id)}
                   title={c.title}
                 >
-                  <MessageSquare size={15} />
                   <span>{c.title}</span>
                 </button>
                 <button
@@ -395,41 +385,28 @@ export function ChatApp({ demo }: { demo: boolean }) {
                 </button>
               </div>
             ))}
-          {!conversations.length && (
-            <p className="empty-history">Your questions will find a home here.</p>
-          )}
+          {!conversations.length && <p className="empty-history">No conversations yet.</p>}
           {filter &&
             !conversations.some((c) => c.title.toLowerCase().includes(filter.toLowerCase())) && (
               <p className="empty-history">No matching threads.</p>
             )}
         </nav>
-        <div className="sidebar-note">
-          <span className="note-icon">
-            <History size={18} />
-          </span>
-          <p>
-            A new question.
-            <br />A little more context.
-          </p>
-          <span>Your earlier threads help the next answer start in the right place.</span>
-        </div>
         <div className="sidebar-bottom">
           <button onClick={() => setModal('about')}>
             <CircleHelp size={16} />
             About Threadline
-            <ArrowUpRight size={14} />
           </button>
           <button onClick={() => setModal(demo ? 'setup' : 'account')}>
             <span className="avatar">
               {signedInEmail ? signedInEmail[0].toUpperCase() : demo ? 'T' : 'G'}
             </span>
             <span>
-              {demo ? 'Explore the demo' : signedInEmail || 'Guest workspace'}
+              {demo ? 'Demo settings' : signedInEmail || 'Guest account'}
               <small>
                 {demo
                   ? 'No account needed'
                   : signedInEmail
-                    ? 'Personal workspace'
+                    ? 'Account settings'
                     : 'Saved in this browser session'}
               </small>
             </span>
@@ -448,20 +425,12 @@ export function ChatApp({ demo }: { demo: boolean }) {
             >
               <Menu size={20} />
             </button>
-            <span className="breadcrumb">
-              Workspace
-              <ChevronRight size={12} />
-              <span>{activeConversation?.title || 'New thread'}</span>
-            </span>
+            <span className="thread-title">{activeConversation?.title || 'New thread'}</span>
           </div>
           <div className="topbar-actions">
-            <span className="connection-badge">
-              <span />
-              {demo ? 'Recorded demo' : 'Web + memory'}
-            </span>
+            {demo && <span className="demo-label">Recorded demo</span>}
             <button className="topbar-setup" onClick={() => setModal(demo ? 'setup' : 'account')}>
               {demo ? 'Setup' : 'Account'}
-              <ArrowUpRight size={13} />
             </button>
           </div>
         </header>
@@ -476,25 +445,15 @@ export function ChatApp({ demo }: { demo: boolean }) {
           >
             {!messages.length ? (
               <section className="welcome">
-                <div className="eyebrow">
-                  <span className="tiny-line" /> A LITTLE CONTEXT GOES A LONG WAY
-                </div>
-                <h1>
-                  Follow your curiosity.
-                  <br />
-                  <span>Keep the thread.</span>
-                </h1>
-                <p className="welcome-description">
-                  Answers grounded in the web.
-                  <br className="mobile-break" /> A conversation that remembers.
-                </p>
+                <h1>What would you like to know?</h1>
+                <p>Ask a question or revisit an earlier conversation.</p>
               </section>
             ) : (
               <div className="messages" aria-label="Conversation messages">
                 {messages.map((message) =>
                   message.role === 'user' ? (
                     <article className="user-message" key={message.id}>
-                      <div className="user-message-label">YOU</div>
+                      <div className="user-message-label">You</div>
                       <h2>{message.text}</h2>
                     </article>
                   ) : (
@@ -509,11 +468,10 @@ export function ChatApp({ demo }: { demo: boolean }) {
                 )}
                 {!busy && demo && messages.at(-1)?.role === 'assistant' && (
                   <div className="follow-ups">
-                    <span>KEEP EXPLORING</span>
+                    <span>Related questions</span>
                     {footerPrompts.map((prompt) => (
                       <button key={prompt} onClick={() => void send(prompt)}>
                         {prompt}
-                        <ArrowUpRight size={14} />
                       </button>
                     ))}
                   </div>
@@ -539,7 +497,7 @@ export function ChatApp({ demo }: { demo: boolean }) {
             {(busy || loading) && (
               <div className="status-line" role="status">
                 <span className="status-pulse" />
-                {loading ? 'Opening your workspace…' : status || 'Writing an answer…'}
+                {loading ? 'Loading conversations…' : status || 'Writing an answer…'}
               </div>
             )}
             <form
@@ -555,11 +513,7 @@ export function ChatApp({ demo }: { demo: boolean }) {
                 value={input}
                 maxLength={8000}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={
-                  messages.length
-                    ? 'Ask a follow-up, or take a new direction…'
-                    : 'Ask anything, or pick up where you left off…'
-                }
+                placeholder={messages.length ? 'Ask a follow-up…' : 'Ask a question…'}
                 rows={2}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -569,17 +523,7 @@ export function ChatApp({ demo }: { demo: boolean }) {
                 }}
               />
               <div className="composer-toolbar">
-                <div className="composer-capabilities">
-                  <span>
-                    <Globe2 size={14} />
-                    Web search
-                  </span>
-                  <span className="capability-divider" />
-                  <span>
-                    <History size={14} />
-                    With context
-                  </span>
-                </div>
+                <span className="keyboard-hint">Enter to send · Shift + Enter for a new line</span>
                 {busy ? (
                   <button
                     className="send-button stop-button"
@@ -587,7 +531,8 @@ export function ChatApp({ demo }: { demo: boolean }) {
                     aria-label="Stop answer"
                     onClick={() => abortRef.current?.abort()}
                   >
-                    <Square size={15} fill="currentColor" />
+                    <Square size={13} fill="currentColor" />
+                    Stop
                   </button>
                 ) : (
                   <button
@@ -596,81 +541,56 @@ export function ChatApp({ demo }: { demo: boolean }) {
                     aria-label="Send message"
                     disabled={!input.trim() || loading}
                   >
-                    <ArrowUp size={20} />
+                    Send
+                    <ArrowUp size={16} />
                   </button>
                 )}
               </div>
             </form>
             {!messages.length && (
-              <div className="prompt-grid">
-                {demoPrompts.map((prompt, i) => (
+              <div className="suggestions" aria-label="Suggested questions">
+                <span>Try a question</span>
+                {(demo
+                  ? demoPrompts
+                  : [
+                      {
+                        label: 'Compare Postgres hosting options',
+                        text: 'Compare Postgres hosting options for a small Node.js app.',
+                      },
+                      { label: 'What did I ask yesterday?', text: 'What did I ask you yesterday?' },
+                      {
+                        label: 'Check the latest Node.js release',
+                        text: 'What changed in the latest Node.js release?',
+                      },
+                    ]
+                ).map((prompt) => (
                   <button
-                    className="prompt-card"
                     key={prompt.label}
                     disabled={busy || loading}
-                    onClick={() => void send(prompt.text)}
+                    onClick={() => {
+                      setInput(prompt.text);
+                      textarea.current?.focus();
+                    }}
                   >
-                    <span className={`prompt-icon prompt-icon-${i}`}>
-                      {i === 0 ? (
-                        <Sparkles size={17} />
-                      ) : i === 1 ? (
-                        <History size={17} />
-                      ) : (
-                        <Clock3 size={17} />
-                      )}
-                    </span>
-                    <span>
-                      <strong>{prompt.label}</strong>
-                      <span>
-                        {i === 0
-                          ? 'Make room for a new idea'
-                          : i === 1
-                            ? 'Find your way back'
-                            : 'A fresh look at an old question'}
-                      </span>
-                    </span>
-                    <ArrowUpRight size={14} />
+                    {prompt.label}
                   </button>
                 ))}
               </div>
             )}
-            <div className="composer-footnote">
-              {demo ? (
-                <>
-                  <span className="demo-dot" />
-                  Synthetic history. Recorded answers. No live API calls.
-                  <button onClick={() => setModal('setup')}>
-                    Connect your APIs
-                    <ArrowUpRight size={11} />
-                  </button>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck size={12} />
-                  Only your conversations. Sources you can inspect.
-                </>
-              )}
-            </div>
+            {demo && (
+              <p className="composer-footnote">
+                Sample conversations and recorded answers. No live search.
+                <button onClick={() => setModal('setup')}>Set up live chat</button>
+              </p>
+            )}
           </div>
-          {!messages.length && (
-            <div className="home-bottom">
-              <span>
-                <BookOpen size={13} />
-                Made for questions worth coming back to.
-              </span>
-              <button onClick={() => setModal('about')}>
-                How it works
-                <ArrowUpRight size={12} />
-              </button>
-            </div>
-          )}
         </main>
       </div>
 
       {source && (
-        <Dialog title="Behind the citation" close={() => setSource(null)} wide>
+        <Dialog title="Source details" close={() => setSource(null)} wide>
           <div className="source-detail">
-            <div className="source-detail-label">SOURCE {source.citation}</div>
+            <div className="source-detail-label">Source {source.citation}</div>
             <h3>{source.title}</h3>
             <a href={source.url} target="_blank" rel="noopener noreferrer">
               {new URL(source.url).hostname}
@@ -704,11 +624,8 @@ export function ChatApp({ demo }: { demo: boolean }) {
         </Dialog>
       )}
       {modal === 'setup' && (
-        <Dialog title="Make it your workspace" close={() => setModal(null)}>
+        <Dialog title="Set up live chat" close={() => setModal(null)}>
           <div className="setup-content">
-            <span className="setup-icon">
-              <ThreadMark />
-            </span>
             <p>
               The demo uses recorded, synthetic examples. Live mode connects Vercel AI Gateway, Exa
               search, and Supabase history.
@@ -731,30 +648,26 @@ export function ChatApp({ demo }: { demo: boolean }) {
               Vercel, add the same values in the project’s environment settings and redeploy.
             </p>
             <button className="primary-button" onClick={() => setModal(null)}>
-              Keep exploring the demo
-              <ArrowUpRight size={15} />
+              Back to demo
             </button>
           </div>
         </Dialog>
       )}
       {modal === 'about' && (
-        <Dialog title="Good answers have a thread." close={() => setModal(null)}>
+        <Dialog title="About Threadline" close={() => setModal(null)}>
           <div className="about-content">
-            <p>
-              Threadline brings fresh web evidence and your original conversations into the same
-              answer.
-            </p>
+            <p>Ask questions, search the web and refer back to earlier conversations.</p>
             <div>
               <Globe2 size={20} />
               <section>
-                <h3>Grounded in sources</h3>
+                <h3>Sources</h3>
                 <p>Open a citation to read the saved passage and see when it was retrieved.</p>
               </section>
             </div>
             <div>
               <History size={20} />
               <section>
-                <h3>Memory, with dates</h3>
+                <h3>Conversation history</h3>
                 <p>
                   Earlier messages keep their original timestamps. A changed decision doesn’t
                   rewrite the past.
@@ -764,7 +677,7 @@ export function ChatApp({ demo }: { demo: boolean }) {
             <div>
               <ShieldCheck size={20} />
               <section>
-                <h3>Honest about the gaps</h3>
+                <h3>Unverified information</h3>
                 <p>
                   No saved baseline? A source that doesn’t support a claim? The answer should say
                   so.
@@ -772,15 +685,15 @@ export function ChatApp({ demo }: { demo: boolean }) {
               </section>
             </div>
             <p className="detail-note">
-              Built with Next.js, Exa, and Supabase. In live mode, relevant conversation context is
-              sent to your configured model provider; public search queries go to Exa. Stored
-              sources and messages belong to your account.
+              Relevant conversation context is sent to the AI provider to answer your questions.
+              Public search queries are sent to Exa. Your saved conversations are private to your
+              account.
             </p>
           </div>
         </Dialog>
       )}
       {modal === 'account' && (
-        <Dialog title="Your workspace" close={() => setModal(null)}>
+        <Dialog title="Account" close={() => setModal(null)}>
           <div className="account-content">
             <p>
               {signedInEmail
@@ -800,7 +713,6 @@ export function ChatApp({ demo }: { demo: boolean }) {
                 />
                 <button className="primary-button" disabled={accountBusy}>
                   {accountBusy ? 'Sending…' : 'Send a sign-in link'}
-                  <ArrowUpRight size={15} />
                 </button>
               </form>
             )}

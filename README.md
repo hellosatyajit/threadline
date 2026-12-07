@@ -8,7 +8,7 @@
 
 A TypeScript chat agent that uses Exa search, remembers original conversations in Supabase, and shows which earlier messages and source passages support an answer. Built for questions like “What did I ask on 3 November?” and “Has pricing changed since our last discussion?”
 
-The original interface takes inspiration from Scira and Perplexity: a focused composer, readable answers, a compact history sidebar, and inspectable citations. No source code or brand assets from those products are included.
+The interface follows [LLM UI Smells & How to Avoid Them](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb): a focused composer, readable answers, compact source rows and plain labels. Decorative slogans, permanent status badges and card grids are omitted. See [UI verification](docs/UI.md) for the design choices and executed browser checks.
 
 ## Run it
 

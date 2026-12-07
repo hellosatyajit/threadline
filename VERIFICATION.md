@@ -10,8 +10,8 @@ Status on **7 December 2026**. This file distinguishes executed checks from plan
 | Unit/database tests          | `npm test`: 56 tests passed                                                                                                                                                                                                 |
 | Real local Supabase          | `npm run test:integration` passed against Auth + PostgREST + Postgres 17                                                                                                                                                    |
 | Synthetic fixtures           | `npm run eval` validated 14 scenarios; this is not an accuracy score                                                                                                                                                        |
-| Desktop/mobile browser suite | Written but not run: browser access to the local preview was denied                                                                                                                                                         |
-| Visual inspection            | Pending browser access; no screenshot or accessibility pass claimed                                                                                                                                                         |
+| Desktop/mobile browser suite | Browser suite selectors updated; CLI suite not executed. Equivalent focused checks executed through the in-app browser on the isolated demo; see docs/UI.md                                                                 |
+| Visual inspection            | Screenshots inspected at desktop, 390×844 and 320×568; source dialog, recall, navigation, send/stop and no horizontal overflow checked. No full screen-reader audit claimed                                                 |
 | Actual model + Exa           | Real authenticated hosted chat with Exa + Gateway passed on both baseline and optimized deployments; 16 comparison requests plus one reverse-order control                                                                  |
 | Paid model evaluation        | Paced 14-case runs completed: GPT-4.1 mini 12 automatic passes / 2 reviews; Gemini 2.5 Flash Lite 4 passes / 8 reviews / 2 errors. See docs/PERFORMANCE.md for scope and quality limits                                     |
 | Hosted Supabase              | Hosted guest Auth, reservation, persistence, cross-thread exact-date recall and cross-user isolation passed; unauthenticated reads rejected on all three chat tables                                                        |
@@ -25,7 +25,7 @@ Disposable accounts exercised real Supabase anonymous sign-in, an atomic reserva
 
 ## Remaining acceptance checks
 
-1. Review desktop and narrow-screen layouts; run the browser suite and inspect its screenshots. Check keyboard and screen-reader behavior, not just CSS bounds.
+1. Run the full automated browser suite and a screen-reader audit. Focused desktop/mobile visual and keyboard checks were completed through the in-app browser; see docs/UI.md.
 2. Expand semantic review beyond the narrow performance fixtures. Address the remaining GPT-4.1 mini temporal/correction cases; automatic checks do not prove answer correctness. The observed Gateway route quota is five model requests per minute.
 3. Verify returning-user email sign-in and guest-to-email linking against the target Supabase configuration. Hosted API user isolation already passed.
 4. Verify browser stop/disconnect and reload behavior, and hosted provider failure/rate-limit recovery. Hosted streaming, saved-answer equality, guest sign-in and cross-thread recall already passed at API level.

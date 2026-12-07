@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ArrowUpRight, Check, ChevronDown, Copy, History, BookOpen } from 'lucide-react';
+import { Check, ChevronDown, Copy, History } from 'lucide-react';
 import { citationMarkdown, safeUrl } from '@/lib/evidence';
 import { formatDate } from '@/lib/time';
 import type { ChatMessage, Source } from '@/lib/types';
@@ -56,33 +56,25 @@ export function Answer({
   return (
     <article className="answer" aria-label="Threadline answer">
       <div className="answer-label">
-        <span className="answer-mark">
-          <ThreadMark small />
-        </span>
         <span>Threadline</span>
         <span className="answer-date">{formatDate(message.createdAt, timezone)}</span>
       </div>
       {message.sources.length > 0 && (
         <div className="source-section">
-          <div className="section-label">
-            <BookOpen size={13} /> Sources <span>{message.sources.length}</span>
-          </div>
-          <div className="source-grid">
+          <div className="section-label">Sources ({message.sources.length})</div>
+          <div className="source-list">
             {visibleSources.map((source) => (
               <button
-                className="source-card"
+                className="source-row"
                 key={source.citation}
+                aria-label={`Inspect source ${source.citation}: ${source.title}`}
                 onClick={() => onSource(source)}
               >
-                <span className="source-domain">
-                  <span className="domain-letter">
-                    {new URL(source.url).hostname.replace('www.', '').charAt(0).toUpperCase()}
-                  </span>
-                  {new URL(source.url).hostname.replace('www.', '')}
-                  <ArrowUpRight size={12} />
-                </span>
-                <span className="source-title">{source.title}</span>
                 <span className="source-number">{source.citation}</span>
+                <span className="source-title">{source.title}</span>
+                <span className="source-domain">
+                  {new URL(source.url).hostname.replace('www.', '')}
+                </span>
               </button>
             ))}
           </div>
@@ -158,20 +150,15 @@ export function Answer({
       {!streaming && message.text && (
         <div className="answer-actions">
           <button
-            className="icon-button"
+            className="copy-button"
             aria-label="Copy answer"
             title="Copy answer"
             onClick={copy}
           >
             {copied ? <Check size={15} /> : <Copy size={15} />}
+            {copied ? 'Copied' : 'Copy'}
           </button>
-          <span>
-            {copied
-              ? 'Copied'
-              : copyError
-                ? 'Could not copy. Select the answer text instead.'
-                : 'Follow the sources. Keep your own judgment.'}
-          </span>
+          {copyError && <span role="status">Could not copy. Select the answer text instead.</span>}
         </div>
       )}
     </article>
